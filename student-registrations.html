@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Registrations | Student Portal</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Close menu">&times;</button>
+      <div class="sidebar-brand">
+        <a href="student-dashboard.html" class="logo logo-light logo-compact">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+          <span class="logo-text">
+            <span class="logo-title">Bahir Dar Institute of Technology</span>
+            <span class="logo-sub">Campus and Event Management System</span>
+          </span>
+        </a>
+        <span class="portal-tag">Student Portal</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Student Portal">
+        <a href="student-dashboard.html" class="sidebar-link"><span class="label">Dashboard</span></a>
+        <a href="student-events.html" class="sidebar-link"><span class="label">Events</span></a>
+        <a href="student-registrations.html" class="sidebar-link active"><span class="label">My Registrations</span></a>
+        <a href="student-profile.html" class="sidebar-link"><span class="label">My Profile</span></a>
+        <div class="sidebar-bottom">
+          <a href="index.html" class="sidebar-link"><span class="label">Public website</span></a>
+          <button type="button" class="sidebar-link" data-logout><span class="label">Logout</span></button>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="sidebar-open" aria-label="Open menu">&#9776;</button>
+          <span class="topbar-portal">Student Portal</span>
+        </div>
+        <div class="topbar-user">
+          <div class="topbar-user-info">
+            <p class="topbar-user-name" id="topbar-user-name"></p>
+            <p class="topbar-user-role" id="topbar-user-role"></p>
+          </div>
+          <span class="avatar" id="topbar-avatar"></span>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="page-header">
+          <div>
+            <h1>My Registrations</h1>
+            <p>Your event registrations. You can cancel a registration any time before the event day.</p>
+          </div>
+          <a href="student-events.html" class="btn btn-outline">Browse Events</a>
+        </div>
+
+        <div class="alert alert-info mb-3 hidden" id="reg-summary-alert"></div>
+
+        <div class="card">
+          <div id="registrations-content"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="cancel-reg-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Cancel registration?</h2>
+        <button type="button" class="modal-close" onclick="closeModal('cancel-reg-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="cancel-reg-text"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('cancel-reg-modal')">Keep Registration</button>
+        <button type="button" class="btn btn-danger" id="confirm-cancel-reg">Cancel Registration</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    var pendingCancelId = null;
+
+    function regStatusBadge(r, ev) {
+      if (r.cancelled) return '<span class="badge badge-slate"><span class="badge-dot"></span>Cancelled</span>';
+      if (ev.date < TODAY_ISO) {
+        if (r.attendance === 'present') return '<span class="badge badge-sky"><span class="badge-dot"></span>Attended</span>';
+        if (r.attendance === 'absent') return '<span class="badge badge-red"><span class="badge-dot"></span>Absent</span>';
+        return '<span class="badge badge-sky"><span class="badge-dot"></span>Completed</span>';
+      }
+      if (ev.date === TODAY_ISO) return '<span class="badge badge-amber"><span class="badge-dot"></span>Event Today</span>';
+      return '<span class="badge badge-green"><span class="badge-dot"></span>Registered</span>';
+    }
+
+    function renderRegistrations() {
+      var session = requireRole('student');
+      if (!session) return;
+      var data = session.data;
+      var user = session.user;
+
+      var rows = data.registrations
+        .filter(function (r) { return r.studentId === user.id; })
+        .map(function (r) { return { reg: r, ev: findEvent(data, r.eventId) }; })
+        .filter(function (item) { return item.ev !== null; })
+        .sort(function (a, b) { return b.ev.date.localeCompare(a.ev.date); });
+
+      var alertEl = document.getElementById('reg-summary-alert');
+      var container = document.getElementById('registrations-content');
+
+      if (rows.length === 0) {
+        alertEl.classList.add('hidden');
+        container.innerHTML =
+          '<div class="empty-state">' +
+            '<h3>You have no registrations yet</h3>' +
+            '<p>When you register for an event, it will appear here with its status.</p>' +
+            '<a href="student-events.html" class="btn btn-primary mt-3">Browse Events</a>' +
+          '</div>';
+        return;
+      }
+
+      var upcomingCount = rows.filter(function (item) {
+        return !item.reg.cancelled && item.ev.date >= TODAY_ISO;
+      }).length;
+      alertEl.textContent = 'You have ' + upcomingCount + ' upcoming ' + (upcomingCount === 1 ? 'registration' : 'registrations') + '. Duplicate registrations for the same event are not possible.';
+      alertEl.classList.remove('hidden');
+
+      var html =
+        '<div class="table-wrap"><table class="data-table"><thead><tr>' +
+        '<th>Event</th><th>Date</th><th>Location</th><th>Status</th><th class="text-right">Actions</th>' +
+        '</tr></thead><tbody>';
+
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i].reg;
+        var ev = rows[i].ev;
+        var cancelBtn = (!r.cancelled && ev.date > TODAY_ISO)
+          ? '<button type="button" class="btn btn-sm btn-danger-ghost" data-cancel-id="' + esc(r.id) + '" data-ev-title="' + esc(ev.title) + '" data-ev-date="' + formatDate(ev.date) + '">Cancel</button>'
+          : '';
+        html +=
+          '<tr>' +
+            '<td><div class="table-cell-flex"><img src="' + esc(ev.image) + '" alt="" class="list-thumb-sm"><div><p style="font-weight: 600; color: #062a61;">' + esc(ev.title) + '</p><p class="text-xs text-muted">Registered ' + formatDate(r.registeredAt.slice(0, 10), false) + '</p></div></div></td>' +
+            '<td class="nowrap">' + formatDate(ev.date) + '</td>' +
+            '<td>' + esc(ev.venue) + '</td>' +
+            '<td>' + regStatusBadge(r, ev) + '</td>' +
+            '<td><div class="table-actions"><a href="student-event-details.html?id=' + esc(ev.id) + '" class="btn btn-sm btn-outline">View Details</a>' + cancelBtn + '</div></td>' +
+          '</tr>';
+      }
+      html += '</tbody></table></div>';
+      container.innerHTML = html;
+
+      var btns = container.querySelectorAll('[data-cancel-id]');
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].addEventListener('click', function () {
+          pendingCancelId = this.getAttribute('data-cancel-id');
+          document.getElementById('cancel-reg-text').innerHTML =
+            'Your place for <strong>' + esc(this.getAttribute('data-ev-title')) + '</strong> on ' + esc(this.getAttribute('data-ev-date')) + ' will be released for other students.';
+          openModal('cancel-reg-modal');
+        });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      renderRegistrations();
+      document.getElementById('confirm-cancel-reg').addEventListener('click', function () {
+        if (!pendingCancelId) return;
+        var data = loadData();
+        var title = '';
+        for (var i = 0; i < data.registrations.length; i++) {
+          if (data.registrations[i].id === pendingCancelId) {
+            data.registrations[i].cancelled = true;
+            data.registrations[i].cancelledAt = new Date().toISOString();
+            var ev = findEvent(data, data.registrations[i].eventId);
+            if (ev) title = ev.title;
+            break;
+          }
+        }
+        saveData(data);
+        closeModal('cancel-reg-modal');
+        pendingCancelId = null;
+        showToast('success', 'Registration cancelled', 'Your place for ' + title + ' has been released.');
+        renderRegistrations();
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | BiT Campus Events</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth-page">
+    <aside class="auth-side">
+      <img src="img/campus.jpg" alt="Students walking on campus" class="bg">
+      <div class="auth-side-content">
+        <a href="index.html" class="logo logo-light">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+          <span class="logo-text">
+            <span class="logo-title">Bahir Dar Institute of Technology</span>
+            <span class="logo-sub">Campus and Event Management System</span>
+          </span>
+        </a>
+        <div>
+          <span class="auth-gold-bar"></span>
+          <p class="auth-side-title">Discover, organise and take part in campus life at BiT.</p>
+          <p class="auth-side-text">One platform for students, event organisers and administrators of Bahir Dar Institute of Technology.</p>
+        </div>
+        <p class="text-xs" style="color: #cbd5e1;">Bahir Dar University &middot; Bahir Dar Institute of Technology</p>
+      </div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-top">
+        <a href="index.html" class="logo logo-compact auth-mobile-logo">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+          <span class="logo-text">
+            <span class="logo-title">Bahir Dar Institute of Technology</span>
+            <span class="logo-sub">Campus Events</span>
+          </span>
+        </a>
+        <a href="index.html" class="text-small" style="font-weight: 600; color: #08387f;">Back to website</a>
+      </div>
+
+      <div class="auth-form-area">
+        <div class="auth-box">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo" class="auth-seal">
+          <h1>Log in to your account</h1>
+          <p class="auth-subtitle">Campus and Event Management System. Use the account provided for your role.</p>
+
+          <form id="login-form" novalidate>
+            <div class="alert alert-error mb-3 hidden" id="login-error"></div>
+            <div class="form-group">
+              <label for="l-email">Email Address<span class="required">*</span></label>
+              <input type="email" id="l-email" class="form-control" placeholder="name@example.et" autocomplete="email">
+              <p class="form-error hidden" id="err-email"></p>
+            </div>
+            <div class="form-group">
+              <label for="l-pass">Password<span class="required">*</span></label>
+              <div class="password-wrap">
+                <input type="password" id="l-pass" class="form-control" autocomplete="current-password">
+                <button type="button" class="password-toggle" data-target="l-pass">Show</button>
+              </div>
+              <p class="form-error hidden" id="err-pass"></p>
+              <div class="text-right mt-1">
+                <a href="forgot-password.html" class="text-small" style="font-weight: 600; color: #08387f;">Forgot Password?</a>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg btn-full">Login</button>
+          </form>
+
+          <p class="text-center mt-4" style="font-size: 15px; color: #475569;">
+            New student? <a href="register.html" style="font-weight: 600; color: #08387f;">Register as Student</a>
+          </p>
+
+          <div class="demo-box">
+            <p class="demo-box-title">Prototype demo accounts</p>
+            <p class="text-xs text-muted mt-1">Click a role below to fill its login details.</p>
+            <div class="demo-grid">
+              <button type="button" class="demo-btn" data-demo="student">Student</button>
+              <button type="button" class="demo-btn" data-demo="organizer">Organizer</button>
+              <button type="button" class="demo-btn" data-demo="admin">Administrator</button>
+            </div>
+            <button type="button" class="reset-link" id="reset-demo-btn">Reset demo data</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var data = loadData();
+      var existingUser = getCurrentUser(data);
+      if (existingUser) {
+        window.location.href = DASHBOARD_PAGES[existingUser.role];
+        return;
+      }
+
+      var form = document.getElementById('login-form');
+      var emailInput = document.getElementById('l-email');
+      var passInput = document.getElementById('l-pass');
+      var formErr = document.getElementById('login-error');
+      var errEmail = document.getElementById('err-email');
+      var errPass = document.getElementById('err-pass');
+
+      var demoBtns = document.querySelectorAll('[data-demo]');
+      for (var i = 0; i < demoBtns.length; i++) {
+        demoBtns[i].addEventListener('click', function () {
+          var role = this.getAttribute('data-demo');
+          emailInput.value = DEMO_ACCOUNTS[role].email;
+          passInput.value = DEMO_ACCOUNTS[role].password;
+          formErr.classList.add('hidden');
+          errEmail.classList.add('hidden');
+          errPass.classList.add('hidden');
+          emailInput.classList.remove('is-invalid');
+          passInput.classList.remove('is-invalid');
+        });
+      }
+
+      document.getElementById('reset-demo-btn').addEventListener('click', function () {
+        resetDemoData();
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var email = emailInput.value.trim();
+        var pass = passInput.value;
+        var ok = true;
+
+        formErr.classList.add('hidden');
+        errEmail.classList.add('hidden');
+        errPass.classList.add('hidden');
+        emailInput.classList.remove('is-invalid');
+        passInput.classList.remove('is-invalid');
+
+        if (!/^\S+@\S+\.\S+$/.test(email)) {
+          errEmail.textContent = 'Please enter a valid email address.';
+          errEmail.classList.remove('hidden');
+          emailInput.classList.add('is-invalid');
+          ok = false;
+        }
+        if (!pass) {
+          errPass.textContent = 'Please enter your password.';
+          errPass.classList.remove('hidden');
+          passInput.classList.add('is-invalid');
+          ok = false;
+        }
+        if (!ok) return;
+
+        var currentData = loadData();
+        var found = null;
+        for (var j = 0; j < currentData.users.length; j++) {
+          if (currentData.users[j].email.toLowerCase() === email.toLowerCase()) {
+            found = currentData.users[j];
+            break;
+          }
+        }
+
+        if (!found || found.password !== pass) {
+          formErr.textContent = 'The email address or password is incorrect.';
+          formErr.classList.remove('hidden');
+          return;
+        }
+        if (found.status !== 'active') {
+          formErr.textContent = 'This account has been deactivated. Please contact the BiT Events Office.';
+          formErr.classList.remove('hidden');
+          return;
+        }
+
+        setCurrentUserId(found.id);
+        var returnTo = sessionStorage.getItem('bit-return-to');
+        sessionStorage.removeItem('bit-return-to');
+        if (returnTo && found.role === 'student') {
+          window.location.href = returnTo;
+        } else {
+          window.location.href = DASHBOARD_PAGES[found.role];
+        }
+      });
+    });
+  </script>
+</body>
+</html>

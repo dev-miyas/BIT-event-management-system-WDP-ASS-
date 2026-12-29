@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About the System | BiT, Bahir Dar University</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="top-bar">
+        <div class="container top-bar-inner">
+          <span>Bahir Dar University &middot; Bahir Dar Institute of Technology</span>
+          <a href="https://www.bdu.edu.et/bit/" target="_blank" rel="noreferrer">Official BiT website &#8599;</a>
+        </div>
+      </div>
+      <div class="container header-inner">
+        <a href="index.html" class="logo">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+          <span class="logo-text">
+            <span class="logo-title">Bahir Dar Institute of Technology</span>
+            <span class="logo-sub">Campus and Event Management System</span>
+          </span>
+        </a>
+        <nav class="main-nav" aria-label="Main">
+          <a href="index.html" class="nav-link">Home</a>
+          <a href="events.html" class="nav-link">Events</a>
+          <a href="about.html" class="nav-link active">About</a>
+          <a href="contact.html" class="nav-link">Contact</a>
+          <a href="login.html" class="btn btn-primary btn-sm nav-cta" data-account-btn>Login</a>
+        </nav>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
+      </div>
+      <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="events.html" class="nav-link">Events</a>
+        <a href="about.html" class="nav-link active">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <div class="mobile-cta">
+          <a href="login.html" class="btn btn-primary btn-full" data-account-btn>Login</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page-banner">
+        <div class="container">
+          <p class="eyebrow"><span class="eyebrow-bar"></span>About</p>
+          <h1>About the System</h1>
+          <p class="lead">A shared digital platform that brings the events of Bahir Dar Institute of Technology together, from submission and approval to registration and attendance.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container about-split">
+          <img src="img/conference.jpg" alt="Academic conference at the institute">
+          <div>
+            <div class="section-header">
+              <div>
+                <p class="eyebrow"><span class="eyebrow-bar"></span>Purpose</p>
+                <h2>Why the platform exists</h2>
+              </div>
+            </div>
+            <p class="mt-3" style="font-size: 16px; line-height: 1.7; color: #334155;">Campus life at BiT includes academic conferences, technical workshops, research seminars, student competitions, cultural celebrations, sports and university ceremonies. Information about these activities has often been spread across notice boards and informal channels.</p>
+            <p class="mt-3" style="font-size: 16px; line-height: 1.7; color: #334155;">The Campus and Event Management System gives the university community a single, reliable place to find approved events, register for them and keep accurate participation records.</p>
+            <ul class="check-list">
+              <li><span class="tick">&#10003;</span><span>Students never miss activities relevant to their studies and interests.</span></li>
+              <li><span class="tick">&#10003;</span><span>Organizers plan with clear registration numbers and capacity limits.</span></li>
+              <li><span class="tick">&#10003;</span><span>The administration keeps published information accurate and appropriate.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-paper">
+        <div class="container">
+          <div class="section-header section-header-center">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-bar"></span>How it works</p>
+              <h2>From submission to attendance</h2>
+              <p class="section-text">Every event follows the same transparent lifecycle, with a clear role for each member of the community.</p>
+            </div>
+          </div>
+          <ol class="steps-grid">
+            <li class="step-card">
+              <div class="step-top">
+                <span class="icon-box icon-box-navy">+</span>
+                <span class="step-number">01</span>
+              </div>
+              <p class="step-who">Event Organizer</p>
+              <h3>Create and submit</h3>
+              <p>Faculties, departments, clubs and offices create an event with its schedule, venue and optional capacity, then submit it for review.</p>
+            </li>
+            <li class="step-card">
+              <div class="step-top">
+                <span class="icon-box icon-box-navy">&#10003;</span>
+                <span class="step-number">02</span>
+              </div>
+              <p class="step-who">Administrator</p>
+              <h3>Review and approve</h3>
+              <p>The administration reviews each submission and approves or rejects it. Only approved events are published.</p>
+            </li>
+            <li class="step-card">
+              <div class="step-top">
+                <span class="icon-box icon-box-navy">&#9733;</span>
+                <span class="step-number">03</span>
+              </div>
+              <p class="step-who">Student</p>
+              <h3>Discover and register</h3>
+              <p>Students browse published events, register before the event and may cancel their place until the event takes place.</p>
+            </li>
+            <li class="step-card">
+              <div class="step-top">
+                <span class="icon-box icon-box-navy">&#9998;</span>
+                <span class="step-number">04</span>
+              </div>
+              <p class="step-who">Event Organizer</p>
+              <h3>Record attendance</h3>
+              <p>On the day, organizers view registered students and mark them present or absent. Completed events move to Past Events.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-bar"></span>Who uses it</p>
+              <h2>Three roles, one community</h2>
+            </div>
+          </div>
+          <div class="roles-grid">
+            <div class="role-card">
+              <img src="img/workshop.jpg" alt="Students participating in a workshop">
+              <div class="role-card-body">
+                <h3>Students</h3>
+                <p>Create an account with a Student ID, explore upcoming and past events, register, cancel before the event and manage a personal profile.</p>
+              </div>
+            </div>
+            <div class="role-card">
+              <img src="img/seminar.jpg" alt="Organizer leading a campus seminar">
+              <div class="role-card-body">
+                <h3>Event Organizers</h3>
+                <p>Create events, submit them for approval, follow their status, view registered students and record attendance for their own events.</p>
+              </div>
+            </div>
+            <div class="role-card">
+              <img src="img/graduation.jpg" alt="University graduation ceremony">
+              <div class="role-card-body">
+                <h3>Administrators</h3>
+                <p>Manage user accounts, create organizer accounts, and approve or reject submitted events before they are published.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="logo logo-light">
+            <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+            <span class="logo-text">
+              <span class="logo-title">Bahir Dar Institute of Technology</span>
+              <span class="logo-sub">Campus and Event Management System</span>
+            </span>
+          </a>
+          <p class="footer-desc">The central platform for discovering, organising and participating in campus events at Bahir Dar Institute of Technology, Bahir Dar University.</p>
+          <p class="footer-motto">&ldquo;Wisdom at the Source of the Blue Nile&rdquo;</p>
+        </div>
+        <div>
+          <h3 class="footer-heading">Navigate</h3>
+          <ul class="footer-list">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="events.html">Events</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="register.html">Student Registration</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-heading">Institution</h3>
+          <ul class="footer-list">
+            <li>Bahir Dar University</li>
+            <li>Bahir Dar Institute of Technology</li>
+            <li><a href="https://www.bdu.edu.et/bit/" target="_blank" rel="noreferrer">bdu.edu.et/bit &#8599;</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-heading">Contact</h3>
+          <ul class="footer-list">
+            <li>[Events Office address], Bahir Dar, Ethiopia</li>
+            <li>[+251 XX XXX XXXX]</li>
+            <li>[events-office@email placeholder]</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-bottom-inner">
+          <span>&copy; <span data-year>2026</span> Bahir Dar Institute of Technology, Bahir Dar University.</span>
+          <span>Campus and Event Management System &middot; Prototype</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>

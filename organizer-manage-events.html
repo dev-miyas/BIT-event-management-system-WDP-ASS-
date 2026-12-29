@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Events | Organizer Portal</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Close menu">&times;</button>
+      <div class="sidebar-brand">
+        <a href="organizer-dashboard.html" class="logo logo-light logo-compact">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+          <span class="logo-text">
+            <span class="logo-title">Bahir Dar Institute of Technology</span>
+            <span class="logo-sub">Campus and Event Management System</span>
+          </span>
+        </a>
+        <span class="portal-tag">Organizer Portal</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Organizer Portal">
+        <a href="organizer-dashboard.html" class="sidebar-link"><span class="label">Dashboard</span></a>
+        <a href="organizer-create-event.html" class="sidebar-link"><span class="label">Create Event</span></a>
+        <a href="organizer-manage-events.html" class="sidebar-link active"><span class="label">Manage Events</span><span class="nav-badge hidden" id="org-pending-badge">0</span></a>
+        <a href="organizer-registrations.html" class="sidebar-link"><span class="label">Event Registrations</span></a>
+        <a href="organizer-attendance.html" class="sidebar-link"><span class="label">Attendance Management</span></a>
+        <div class="sidebar-bottom">
+          <a href="index.html" class="sidebar-link"><span class="label">Public website</span></a>
+          <button type="button" class="sidebar-link" data-logout><span class="label">Logout</span></button>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="sidebar-open" aria-label="Open menu">&#9776;</button>
+          <span class="topbar-portal">Organizer Portal</span>
+        </div>
+        <div class="topbar-user">
+          <div class="topbar-user-info">
+            <p class="topbar-user-name" id="topbar-user-name"></p>
+            <p class="topbar-user-role" id="topbar-user-role"></p>
+          </div>
+          <span class="avatar" id="topbar-avatar"></span>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="page-header">
+          <div>
+            <h1>Manage Events</h1>
+            <p>Events you have created and their approval status.</p>
+          </div>
+          <a href="organizer-create-event.html" class="btn btn-primary">+ Create Event</a>
+        </div>
+
+        <div class="status-pills" id="status-pills"></div>
+
+        <div class="card">
+          <div id="manage-events-content"></div>
+        </div>
+        <p class="text-small text-muted mt-3">Events are approved or rejected by the administration. Approved events are published and locked for editing.</p>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="view-event-modal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2>Event details</h2>
+        <button type="button" class="modal-close" onclick="closeModal('view-event-modal')">&times;</button>
+      </div>
+      <div class="modal-body" id="view-event-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('view-event-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var session = requireRole('organizer');
+      if (!session) return;
+      var data = session.data;
+      var user = session.user;
+
+      var mine = data.events
+        .filter(function (e) { return e.organizerId === user.id; })
+        .sort(function (a, b) { return b.submittedAt.localeCompare(a.submittedAt); });
+
+      var statuses = ['pending', 'approved', 'rejected', 'completed'];
+      var pillsHtml = '';
+      for (var s = 0; s < statuses.length; s++) {
+        var st = statuses[s];
+        var cnt = mine.filter(function (e) { return lifecycleStatus(e) === st; }).length;
+        pillsHtml += '<span class="status-pill">' + statusBadgeHtml(st) + ' <span>' + cnt + '</span></span>';
+      }
+      document.getElementById('status-pills').innerHTML = pillsHtml;
+
+      var container = document.getElementById('manage-events-content');
+      if (mine.length === 0) {
+        container.innerHTML =
+          '<div class="empty-state">' +
+            '<h3>You have not created any events</h3>' +
+            '<p>Create your first event and submit it for approval.</p>' +
+            '<a href="organizer-create-event.html" class="btn btn-primary mt-3">+ Create Event</a>' +
+          '</div>';
+        return;
+      }
+
+      var html =
+        '<div class="table-wrap"><table class="data-table"><thead><tr>' +
+        '<th>Event</th><th>Date</th><th>Registrations</th><th>Status</th><th class="text-right">Actions</th>' +
+        '</tr></thead><tbody>';
+
+      for (var i = 0; i < mine.length; i++) {
+        var ev = mine[i];
+        var regCell = ev.status === 'approved'
+          ? '<strong>' + activeRegs(data, ev.id).length + '</strong>' + (ev.capacity ? ' <span class="text-muted">/ ' + ev.capacity + '</span>' : '')
+          : '<span class="text-muted">-</span>';
+        var actions = '<button type="button" class="btn btn-sm btn-outline" data-view-id="' + esc(ev.id) + '">View</button>';
+        if (ev.status === 'approved') {
+          actions += '<a href="organizer-registrations.html?id=' + esc(ev.id) + '" class="btn btn-sm btn-ghost">Students</a>';
+          if (ev.date <= TODAY_ISO) {
+            actions += '<a href="organizer-attendance.html?id=' + esc(ev.id) + '" class="btn btn-sm btn-ghost">Attendance</a>';
+          }
+        } else {
+          actions += '<a href="organizer-create-event.html?edit=' + esc(ev.id) + '" class="btn btn-sm btn-ghost">' + (ev.status === 'rejected' ? 'Edit & Resubmit' : 'Edit') + '</a>';
+        }
+
+        html +=
+          '<tr>' +
+            '<td><div class="table-cell-flex"><img src="' + esc(ev.image) + '" alt="" class="list-thumb-sm"><div><p style="font-weight: 600; color: #062a61;">' + esc(ev.title) + '</p><p class="text-xs text-muted">' + esc(ev.venue) + '</p></div></div></td>' +
+            '<td class="nowrap">' + formatDate(ev.date) + '</td>' +
+            '<td>' + regCell + '</td>' +
+            '<td>' + statusBadgeHtml(lifecycleStatus(ev)) + '</td>' +
+            '<td><div class="table-actions">' + actions + '</div></td>' +
+          '</tr>';
+      }
+      html += '</tbody></table></div>';
+      container.innerHTML = html;
+
+      var viewBtns = container.querySelectorAll('[data-view-id]');
+      for (var j = 0; j < viewBtns.length; j++) {
+        viewBtns[j].addEventListener('click', function () {
+          var ev = findEvent(data, this.getAttribute('data-view-id'));
+          if (!ev) return;
+          var extraNote = '';
+          if (ev.status === 'rejected' && ev.reviewNote) {
+            extraNote = '<div class="alert alert-error mt-3"><div><p class="alert-title">Reason for rejection</p><p>' + esc(ev.reviewNote) + '</p></div></div>';
+          } else if (ev.status === 'pending') {
+            extraNote = '<div class="alert alert-warning mt-3"><div><p class="alert-title">Awaiting review</p><p>This event is not publicly visible until it is approved by the administration.</p></div></div>';
+          }
+          document.getElementById('view-event-body').innerHTML =
+            '<img src="' + esc(ev.image) + '" alt="" style="width: 100%; height: 220px; object-fit: cover; border-radius: 10px;">' +
+            '<div class="inline-flex-gap mt-3" style="flex-wrap: wrap;">' + statusBadgeHtml(lifecycleStatus(ev)) + '<span class="text-small" style="font-weight: 600; color: #2f8fdb;">' + esc(ev.organizingBody) + '</span></div>' +
+            '<h3 class="serif mt-2" style="font-size: 22px; color: #062a61;">' + esc(ev.title) + '</h3>' +
+            '<p class="mt-2" style="color: #334155; line-height: 1.65;">' + esc(ev.description) + '</p>' +
+            '<div class="approval-meta">' +
+              '<div><strong>Date:</strong> ' + formatLongDate(ev.date) + '</div>' +
+              '<div><strong>Time:</strong> ' + formatTime(ev.start) + ' - ' + formatTime(ev.end) + '</div>' +
+              '<div><strong>Venue:</strong> ' + esc(ev.venue) + '</div>' +
+              '<div><strong>Capacity:</strong> ' + (ev.capacity ? ev.capacity : 'No limit') + (ev.status === 'approved' ? ' (' + activeRegs(data, ev.id).length + ' registered)' : '') + '</div>' +
+            '</div>' +
+            '<div class="approval-submitter">Submitted ' + formatDate(ev.submittedAt.slice(0, 10)) + (ev.reviewedAt ? ' &middot; Reviewed ' + formatDate(ev.reviewedAt.slice(0, 10)) : '') + '</div>' +
+            extraNote;
+          openModal('view-event-modal');
+        });
+      }
+    });
+  </script>
+</body>
+</html>

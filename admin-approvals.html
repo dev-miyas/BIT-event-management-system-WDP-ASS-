@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Approvals | Administration</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Close menu">&times;</button>
+      <div class="sidebar-brand">
+        <a href="admin-dashboard.html" class="logo logo-light logo-compact">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+          <span class="logo-text">
+            <span class="logo-title">Bahir Dar Institute of Technology</span>
+            <span class="logo-sub">Campus and Event Management System</span>
+          </span>
+        </a>
+        <span class="portal-tag">Administration</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Administration">
+        <a href="admin-dashboard.html" class="sidebar-link"><span class="label">Dashboard</span></a>
+        <a href="admin-users.html" class="sidebar-link"><span class="label">Manage Users</span></a>
+        <a href="admin-approvals.html" class="sidebar-link active"><span class="label">Event Approvals</span><span class="nav-badge hidden" id="admin-pending-badge">0</span></a>
+        <div class="sidebar-bottom">
+          <a href="index.html" class="sidebar-link"><span class="label">Public website</span></a>
+          <button type="button" class="sidebar-link" data-logout><span class="label">Logout</span></button>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="sidebar-open" aria-label="Open menu">&#9776;</button>
+          <span class="topbar-portal">Administration</span>
+        </div>
+        <div class="topbar-user">
+          <div class="topbar-user-info">
+            <p class="topbar-user-name" id="topbar-user-name"></p>
+            <p class="topbar-user-role" id="topbar-user-role"></p>
+          </div>
+          <span class="avatar" id="topbar-avatar"></span>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="page-header">
+          <div>
+            <h1>Event Approvals</h1>
+            <p>Review event submissions. Approved events are published; rejected events stay unpublished.</p>
+          </div>
+        </div>
+
+        <div class="tabs" id="approval-tabs">
+          <button type="button" class="tab-btn active" data-tab="pending">Awaiting review <span class="tab-count" id="cnt-pending">0</span></button>
+          <button type="button" class="tab-btn" data-tab="reviewed">Review history <span class="tab-count" id="cnt-reviewed">0</span></button>
+        </div>
+
+        <div class="mt-4" id="approvals-content"></div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="approve-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Approve this event?</h2>
+        <button type="button" class="modal-close" onclick="closeModal('approve-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="approve-text"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('approve-modal')">Cancel</button>
+        <button type="button" class="btn btn-success" id="confirm-approve-btn">Approve and Publish</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="reject-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Reject this event?</h2>
+        <button type="button" class="modal-close" onclick="closeModal('reject-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="reject-text" class="mb-3"></p>
+        <div class="form-group">
+          <label for="rej-reason">Reason for rejection<span class="required">*</span></label>
+          <textarea id="rej-reason" rows="4" class="form-control" placeholder="e.g. The requested venue is unavailable on this date."></textarea>
+          <p class="form-hint">Visible to the organizer.</p>
+          <p class="form-error hidden" id="err-rej-reason"></p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('reject-modal')">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-reject-btn">Reject Event</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    var activeApprovalTab = 'pending';
+    var targetEventId = null;
+
+    function renderApprovals() {
+      var session = requireRole('admin');
+      if (!session) return;
+      var data = session.data;
+
+      var pending = data.events.filter(function (e) { return e.status === 'pending'; })
+        .sort(function (a, b) { return a.submittedAt.localeCompare(b.submittedAt); });
+      var reviewed = data.events.filter(function (e) { return e.status !== 'pending'; })
+        .sort(function (a, b) { return (b.reviewedAt || '').localeCompare(a.reviewedAt || ''); });
+
+      document.getElementById('cnt-pending').textContent = pending.length;
+      document.getElementById('cnt-reviewed').textContent = reviewed.length;
+
+      var box = document.getElementById('approvals-content');
+      if (activeApprovalTab === 'pending') {
+        if (pending.length === 0) {
+          box.innerHTML =
+            '<div class="card"><div class="empty-state">' +
+              '<h3>All caught up</h3>' +
+              '<p>There are no event submissions awaiting review.</p>' +
+              '<button type="button" class="btn btn-outline mt-3" id="jump-history-btn">View review history</button>' +
+            '</div></div>';
+          document.getElementById('jump-history-btn').addEventListener('click', function () {
+            switchTab('reviewed');
+          });
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < pending.length; i++) {
+          var ev = pending[i];
+          var org = findUser(data, ev.organizerId);
+          var subTime = new Date(ev.submittedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+          html +=
+            '<article class="approval-card">' +
+              '<img src="' + esc(ev.image) + '" alt="' + esc(ev.title) + ' poster">' +
+              '<div class="approval-body">' +
+                '<div class="inline-flex-gap" style="flex-wrap: wrap;">' + statusBadgeHtml('pending') + '<span class="text-small" style="font-weight: 600; color: #2f8fdb;">' + esc(ev.organizingBody) + '</span></div>' +
+                '<h2>' + esc(ev.title) + '</h2>' +
+                '<p class="mt-2" style="color: #334155; line-height: 1.6;">' + esc(ev.description) + '</p>' +
+                '<div class="approval-meta">' +
+                  '<div><strong>Date:</strong> ' + formatDate(ev.date) + '</div>' +
+                  '<div><strong>Time:</strong> ' + formatTime(ev.start) + ' - ' + formatTime(ev.end) + '</div>' +
+                  '<div><strong>Venue:</strong> ' + esc(ev.venue) + '</div>' +
+                  '<div><strong>Capacity:</strong> ' + (ev.capacity ? ev.capacity : 'No limit') + '</div>' +
+                '</div>' +
+                '<div class="approval-submitter">Submitted by <strong>' + esc(org ? org.name : 'Unknown') + '</strong> (' + esc(org ? org.department : '') + ') on ' + formatDate(ev.submittedAt.slice(0, 10)) + ' at ' + subTime + '</div>' +
+                '<div class="approval-actions">' +
+                  '<button type="button" class="btn btn-danger-outline" data-reject-id="' + esc(ev.id) + '" data-title="' + esc(ev.title) + '">Reject</button>' +
+                  '<button type="button" class="btn btn-success" data-approve-id="' + esc(ev.id) + '" data-title="' + esc(ev.title) + '">Approve</button>' +
+                '</div>' +
+              '</div>' +
+            '</article>';
+        }
+        box.innerHTML = html;
+
+        var appBtns = box.querySelectorAll('[data-approve-id]');
+        for (var a = 0; a < appBtns.length; a++) {
+          appBtns[a].addEventListener('click', function () {
+            targetEventId = this.getAttribute('data-approve-id');
+            document.getElementById('approve-text').innerHTML =
+              '<strong>' + esc(this.getAttribute('data-title')) + '</strong> will be marked as <strong>Approved</strong> and become publicly visible on the Events page. Students will be able to register.';
+            openModal('approve-modal');
+          });
+        }
+
+        var rejBtns = box.querySelectorAll('[data-reject-id]');
+        for (var r = 0; r < rejBtns.length; r++) {
+          rejBtns[r].addEventListener('click', function () {
+            targetEventId = this.getAttribute('data-reject-id');
+            document.getElementById('reject-text').innerHTML =
+              '<strong>' + esc(this.getAttribute('data-title')) + '</strong> will be marked as <strong>Rejected</strong> and will remain unpublished. The organizer can edit and resubmit it.';
+            document.getElementById('rej-reason').value = '';
+            document.getElementById('err-rej-reason').classList.add('hidden');
+            document.getElementById('rej-reason').classList.remove('is-invalid');
+            openModal('reject-modal');
+          });
+        }
+      } else {
+        var tableHtml =
+          '<div class="card"><div class="table-wrap"><table class="data-table"><thead><tr>' +
+          '<th>Event</th><th>Event Date</th><th>Reviewed</th><th>Decision</th><th>Visibility</th>' +
+          '</tr></thead><tbody>';
+        for (var j = 0; j < reviewed.length; j++) {
+          var rv = reviewed[j];
+          var orgUser = findUser(data, rv.organizerId);
+          var vis = rv.status === 'approved'
+            ? '<span style="color: #065f46; font-weight: 500;">Public</span>'
+            : '<span class="text-muted">Unpublished</span>';
+          tableHtml +=
+            '<tr>' +
+              '<td><div class="table-cell-flex"><img src="' + esc(rv.image) + '" alt="" class="list-thumb-sm"><div><p style="font-weight: 600; color: #062a61;">' + esc(rv.title) + '</p><p class="text-xs text-muted">' + esc(orgUser ? orgUser.name : 'Unknown') + '</p></div></div></td>' +
+              '<td class="nowrap">' + formatDate(rv.date, false) + '</td>' +
+              '<td class="nowrap">' + (rv.reviewedAt ? formatDate(rv.reviewedAt.slice(0, 10), false) : '-') + '</td>' +
+              '<td>' + statusBadgeHtml(rv.status === 'rejected' ? 'rejected' : 'approved') + '</td>' +
+              '<td>' + vis + '</td>' +
+            '</tr>';
+        }
+        tableHtml += '</tbody></table></div></div>';
+        box.innerHTML = tableHtml;
+      }
+    }
+
+    function switchTab(tab) {
+      activeApprovalTab = tab;
+      var btns = document.querySelectorAll('#approval-tabs .tab-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === tab);
+      }
+      renderApprovals();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var btns = document.querySelectorAll('#approval-tabs .tab-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener('click', function () {
+          switchTab(this.getAttribute('data-tab'));
+        });
+      }
+
+      document.getElementById('confirm-approve-btn').addEventListener('click', function () {
+        var data = loadData();
+        var ev = findEvent(data, targetEventId);
+        if (!ev) return;
+        ev.status = 'approved';
+        ev.reviewedAt = new Date().toISOString();
+        delete ev.reviewNote;
+        saveData(data);
+        closeModal('approve-modal');
+        showToast('success', 'Event approved', ev.title + ' is now publicly visible on the Events page.');
+        renderApprovals();
+      });
+
+      document.getElementById('confirm-reject-btn').addEventListener('click', function () {
+        var reasonEl = document.getElementById('rej-reason');
+        var errEl = document.getElementById('err-rej-reason');
+        var reason = reasonEl.value.trim();
+        if (reason.length < 10) {
+          reasonEl.classList.add('is-invalid');
+          errEl.textContent = 'Please give the organizer a short reason (at least 10 characters).';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        reasonEl.classList.remove('is-invalid');
+        errEl.classList.add('hidden');
+        var data = loadData();
+        var ev = findEvent(data, targetEventId);
+        if (!ev) return;
+        ev.status = 'rejected';
+        ev.reviewedAt = new Date().toISOString();
+        ev.reviewNote = reason;
+        saveData(data);
+        closeModal('reject-modal');
+        showToast('info', 'Event rejected', ev.title + ' remains unpublished. The organizer can see your reason.');
+        renderApprovals();
+      });
+
+      renderApprovals();
+    });
+  </script>
+</body>
+</html>

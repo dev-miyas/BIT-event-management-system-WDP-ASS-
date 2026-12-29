@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organizer Dashboard | BiT Campus Events</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Close menu">&times;</button>
+      <div class="sidebar-brand">
+        <a href="organizer-dashboard.html" class="logo logo-light logo-compact">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+          <span class="logo-text">
+            <span class="logo-title">Bahir Dar Institute of Technology</span>
+            <span class="logo-sub">Campus and Event Management System</span>
+          </span>
+        </a>
+        <span class="portal-tag">Organizer Portal</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Organizer Portal">
+        <a href="organizer-dashboard.html" class="sidebar-link active"><span class="label">Dashboard</span></a>
+        <a href="organizer-create-event.html" class="sidebar-link"><span class="label">Create Event</span></a>
+        <a href="organizer-manage-events.html" class="sidebar-link"><span class="label">Manage Events</span><span class="nav-badge hidden" id="org-pending-badge">0</span></a>
+        <a href="organizer-registrations.html" class="sidebar-link"><span class="label">Event Registrations</span></a>
+        <a href="organizer-attendance.html" class="sidebar-link"><span class="label">Attendance Management</span></a>
+        <div class="sidebar-bottom">
+          <a href="index.html" class="sidebar-link"><span class="label">Public website</span></a>
+          <button type="button" class="sidebar-link" data-logout><span class="label">Logout</span></button>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="sidebar-open" aria-label="Open menu">&#9776;</button>
+          <span class="topbar-portal">Organizer Portal</span>
+        </div>
+        <div class="topbar-user">
+          <div class="topbar-user-info">
+            <p class="topbar-user-name" id="topbar-user-name"></p>
+            <p class="topbar-user-role" id="topbar-user-role"></p>
+          </div>
+          <span class="avatar" id="topbar-avatar"></span>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="page-header">
+          <div>
+            <h1 id="org-welcome">Welcome</h1>
+            <p id="org-subtitle"></p>
+          </div>
+          <a href="organizer-create-event.html" class="btn btn-primary">+ Create Event</a>
+        </div>
+
+        <div class="stat-grid-4">
+          <div class="stat-card">
+            <div class="stat-card-top"><p class="stat-label">Total events created</p><span class="icon-box icon-box-navy icon-box-sm">#</span></div>
+            <p class="stat-value" id="org-stat-total">0</p>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top"><p class="stat-label">Pending approval</p><span class="icon-box icon-box-gold icon-box-sm">...</span></div>
+            <p class="stat-value" id="org-stat-pending">0</p>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top"><p class="stat-label">Approved events</p><span class="icon-box icon-box-green icon-box-sm">&#10003;</span></div>
+            <p class="stat-value" id="org-stat-approved">0</p>
+            <p class="stat-note">Including completed</p>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top"><p class="stat-label">Upcoming events</p><span class="icon-box icon-box-sm">&#9716;</span></div>
+            <p class="stat-value" id="org-stat-upcoming">0</p>
+          </div>
+        </div>
+
+        <div class="dash-split">
+          <section class="card">
+            <header class="card-header">
+              <h2>Upcoming events</h2>
+              <a href="organizer-manage-events.html" class="text-small" style="font-weight: 600; color: #08387f;">Manage events</a>
+            </header>
+            <div id="org-upcoming-list"></div>
+          </section>
+
+          <div>
+            <section class="card">
+              <header class="card-header">
+                <h2>Submission status</h2>
+              </header>
+              <div id="org-status-list"></div>
+            </section>
+            <div class="gold-callout">
+              <p style="font-weight: 600; color: #062a61;">Planning a new activity?</p>
+              <p class="text-small mt-1" style="color: #334155;">Submit it for review. Events become public once approved by the administration.</p>
+              <a href="organizer-create-event.html" class="btn btn-primary btn-sm mt-3">+ Create Event</a>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var session = requireRole('organizer');
+      if (!session) return;
+      var data = session.data;
+      var user = session.user;
+
+      document.getElementById('org-welcome').textContent = 'Welcome, ' + user.name.split(' ')[0];
+      document.getElementById('org-subtitle').textContent = user.department + ' \u00b7 Manage your events, registrations and attendance.';
+
+      var mine = data.events
+        .filter(function (e) { return e.organizerId === user.id; })
+        .sort(function (a, b) { return b.submittedAt.localeCompare(a.submittedAt); });
+
+      var pending = mine.filter(function (e) { return e.status === 'pending'; });
+      var approved = mine.filter(function (e) { return e.status === 'approved'; });
+      var upcoming = approved
+        .filter(function (e) { return e.date >= TODAY_ISO; })
+        .sort(function (a, b) { return a.date.localeCompare(b.date); });
+
+      document.getElementById('org-stat-total').textContent = mine.length;
+      document.getElementById('org-stat-pending').textContent = pending.length;
+      document.getElementById('org-stat-approved').textContent = approved.length;
+      document.getElementById('org-stat-upcoming').textContent = upcoming.length;
+
+      var upBox = document.getElementById('org-upcoming-list');
+      if (upcoming.length === 0) {
+        upBox.innerHTML =
+          '<div class="empty-state">' +
+            '<h3>No upcoming approved events</h3>' +
+            '<p>Create an event and submit it for approval to see it here.</p>' +
+            '<a href="organizer-create-event.html" class="btn btn-primary mt-3">+ Create Event</a>' +
+          '</div>';
+      } else {
+        var html = '';
+        for (var i = 0; i < upcoming.length; i++) {
+          var ev = upcoming[i];
+          var regCount = activeRegs(data, ev.id).length;
+          var targetUrl = ev.date === TODAY_ISO ? 'organizer-attendance.html?id=' + ev.id : 'organizer-registrations.html?id=' + ev.id;
+          var targetLabel = ev.date === TODAY_ISO ? 'Attendance' : 'Registrations';
+          html +=
+            '<div class="list-row">' +
+              '<img src="' + esc(ev.image) + '" alt="" class="list-thumb">' +
+              '<div class="list-body">' +
+                '<p class="list-title">' + esc(ev.title) + '</p>' +
+                '<p class="text-small" style="color: #475569;">' + formatDate(ev.date) + ' &middot; ' + formatTime(ev.start) + '</p>' +
+              '</div>' +
+              '<div class="text-right">' +
+                '<p class="serif" style="font-size: 18px; font-weight: 600; color: #062a61;">' + regCount + (ev.capacity ? '<span class="text-small text-muted">/' + ev.capacity + '</span>' : '') + '</p>' +
+                '<p class="text-xs text-muted">registered</p>' +
+              '</div>' +
+              '<a href="' + targetUrl + '" class="btn btn-sm btn-outline">' + targetLabel + '</a>' +
+            '</div>';
+        }
+        upBox.innerHTML = html;
+      }
+
+      var statusHtml = '';
+      for (var j = 0; j < mine.length && j < 5; j++) {
+        var me = mine[j];
+        statusHtml +=
+          '<div class="list-row" style="justify-content: space-between;">' +
+            '<div class="list-body">' +
+              '<p class="list-title" style="font-size: 14px; color: #0f1b2d;">' + esc(me.title) + '</p>' +
+              '<p class="text-xs text-muted">Submitted ' + formatDate(me.submittedAt.slice(0, 10), false) + '</p>' +
+            '</div>' +
+            statusBadgeHtml(lifecycleStatus(me)) +
+          '</div>';
+      }
+      document.getElementById('org-status-list').innerHTML = statusHtml || '<div class="empty-state"><p>No submissions yet.</p></div>';
+    });
+  </script>
+</body>
+</html>

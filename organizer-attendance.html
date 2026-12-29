@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Management | Organizer Portal</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Close menu">&times;</button>
+      <div class="sidebar-brand">
+        <a href="organizer-dashboard.html" class="logo logo-light logo-compact">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+          <span class="logo-text">
+            <span class="logo-title">Bahir Dar Institute of Technology</span>
+            <span class="logo-sub">Campus and Event Management System</span>
+          </span>
+        </a>
+        <span class="portal-tag">Organizer Portal</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Organizer Portal">
+        <a href="organizer-dashboard.html" class="sidebar-link"><span class="label">Dashboard</span></a>
+        <a href="organizer-create-event.html" class="sidebar-link"><span class="label">Create Event</span></a>
+        <a href="organizer-manage-events.html" class="sidebar-link"><span class="label">Manage Events</span><span class="nav-badge hidden" id="org-pending-badge">0</span></a>
+        <a href="organizer-registrations.html" class="sidebar-link"><span class="label">Event Registrations</span></a>
+        <a href="organizer-attendance.html" class="sidebar-link active"><span class="label">Attendance Management</span></a>
+        <div class="sidebar-bottom">
+          <a href="index.html" class="sidebar-link"><span class="label">Public website</span></a>
+          <button type="button" class="sidebar-link" data-logout><span class="label">Logout</span></button>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="sidebar-open" aria-label="Open menu">&#9776;</button>
+          <span class="topbar-portal">Organizer Portal</span>
+        </div>
+        <div class="topbar-user">
+          <div class="topbar-user-info">
+            <p class="topbar-user-name" id="topbar-user-name"></p>
+            <p class="topbar-user-role" id="topbar-user-role"></p>
+          </div>
+          <span class="avatar" id="topbar-avatar"></span>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="page-header">
+          <div>
+            <h1>Attendance Management</h1>
+            <p>Mark registered students as present or absent for your events.</p>
+          </div>
+        </div>
+
+        <div id="att-root"></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var session = requireRole('organizer');
+      if (!session) return;
+      var data = session.data;
+      var user = session.user;
+
+      var approved = data.events
+        .filter(function (e) { return e.organizerId === user.id && e.status === 'approved'; })
+        .sort(function (a, b) { return b.date.localeCompare(a.date); });
+      var eligible = approved.filter(function (e) { return e.date <= TODAY_ISO; });
+
+      var root = document.getElementById('att-root');
+      if (eligible.length === 0) {
+        root.innerHTML =
+          '<div class="card"><div class="empty-state">' +
+            '<h3>No events ready for attendance</h3>' +
+            '<p>Attendance can be recorded from the day of an approved event onwards.</p>' +
+            '<a href="organizer-manage-events.html" class="btn btn-primary mt-3">Manage Events</a>' +
+          '</div></div>';
+        return;
+      }
+
+      var requestedId = getQueryParam('id');
+      var selected = null;
+      for (var i = 0; i < eligible.length; i++) {
+        if (eligible[i].id === requestedId) { selected = eligible[i]; break; }
+      }
+      if (!selected) {
+        for (var j = 0; j < eligible.length; j++) {
+          if (eligible[j].date === TODAY_ISO) { selected = eligible[j]; break; }
+        }
+      }
+      if (!selected) selected = eligible[0];
+
+      var options = '';
+      for (var k = 0; k < approved.length; k++) {
+        var ev = approved[k];
+        var isFuture = ev.date > TODAY_ISO;
+        options += '<option value="' + esc(ev.id) + '"' + (ev.id === selected.id ? ' selected' : '') + (isFuture ? ' disabled' : '') + '>' +
+          esc(ev.title) + ' — ' + formatDate(ev.date, false) + (isFuture ? ' (opens on event day)' : '') + '</option>';
+      }
+
+      var regs = activeRegs(data, selected.id)
+        .map(function (r) { return { reg: r, student: findUser(data, r.studentId) }; })
+        .filter(function (x) { return x.student !== null; })
+        .sort(function (a, b) { return a.student.name.localeCompare(b.student.name); });
+
+      var marks = {};
+      var original = {};
+      for (var m = 0; m < regs.length; m++) {
+        marks[regs[m].reg.id] = regs[m].reg.attendance || '';
+        original[regs[m].reg.id] = regs[m].reg.attendance || '';
+      }
+
+      var listHtml = '';
+      if (regs.length === 0) {
+        listHtml = '<div class="empty-state"><h3>No registered students</h3><p>There are no active registrations for this event.</p></div>';
+      } else {
+        for (var n = 0; n < regs.length; n++) {
+          var rr = regs[n].reg;
+          var st = regs[n].student;
+          listHtml +=
+            '<div class="attendance-row">' +
+              '<div class="inline-flex-gap" style="gap: 12px;">' +
+                '<span class="text-xs text-muted" style="width: 22px; text-align: right;">' + (n + 1) + '</span>' +
+                '<div>' +
+                  '<p style="font-weight: 600; color: #062a61;">' + esc(st.name) + '</p>' +
+                  '<p class="mono text-xs text-muted">' + esc(st.studentId || '-') + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="attendance-toggle">' +
+                '<button type="button" class="att-btn present" data-reg="' + esc(rr.id) + '" data-val="present">Present</button>' +
+                '<button type="button" class="att-btn absent" data-reg="' + esc(rr.id) + '" data-val="absent">Absent</button>' +
+              '</div>' +
+            '</div>';
+        }
+      }
+
+      root.innerHTML =
+        '<div class="form-group" style="max-width: 460px;">' +
+          '<label for="att-picker">Select event<span class="required">*</span></label>' +
+          '<select id="att-picker" class="form-control">' + options + '</select>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="event-strip">' +
+            '<img src="' + esc(selected.image) + '" alt="">' +
+            '<div class="event-strip-body">' +
+              '<div class="inline-flex-gap">' + statusBadgeHtml(lifecycleStatus(selected)) + (selected.date === TODAY_ISO ? '<span class="badge badge-amber"><span class="badge-dot"></span>Today</span>' : '') + '</div>' +
+              '<p class="event-strip-title">' + esc(selected.title) + '</p>' +
+              '<p class="text-small" style="color: #475569;">' + formatDate(selected.date) + ' &middot; ' + formatTime(selected.start) + ' - ' + formatTime(selected.end) + ' &middot; ' + esc(selected.venue) + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="attendance-counts">' +
+            '<div><p class="serif count-present" style="font-size: 26px; font-weight: 600;" id="cnt-present">0</p><p class="text-xs text-muted">Present</p></div>' +
+            '<div><p class="serif count-absent" style="font-size: 26px; font-weight: 600;" id="cnt-absent">0</p><p class="text-xs text-muted">Absent</p></div>' +
+            '<div><p class="serif count-unmarked" style="font-size: 26px; font-weight: 600;" id="cnt-unmarked">0</p><p class="text-xs text-muted">Not marked</p></div>' +
+          '</div>' +
+          '<div class="attendance-toolbar">' +
+            '<p class="text-small" style="color: #475569;">' + regs.length + ' registered students</p>' +
+            '<div class="inline-flex-gap">' +
+              '<button type="button" class="btn btn-sm btn-outline" id="mark-all-btn">Mark all present</button>' +
+              '<button type="button" class="btn btn-sm btn-ghost" id="clear-all-btn">Clear</button>' +
+            '</div>' +
+          '</div>' +
+          '<div id="att-list">' + listHtml + '</div>' +
+          '<div class="attendance-footer">' +
+            '<p class="text-small" id="save-state" style="color: #475569;">All changes saved.</p>' +
+            '<button type="button" class="btn btn-primary" id="save-att-btn" disabled>Save Attendance</button>' +
+          '</div>' +
+        '</div>';
+
+      var savedLabel = '';
+
+      function refreshUI() {
+        var present = 0;
+        var absent = 0;
+        var dirty = false;
+        for (var i = 0; i < regs.length; i++) {
+          var id = regs[i].reg.id;
+          if (marks[id] === 'present') present++;
+          else if (marks[id] === 'absent') absent++;
+          if (marks[id] !== original[id]) dirty = true;
+        }
+        document.getElementById('cnt-present').textContent = present;
+        document.getElementById('cnt-absent').textContent = absent;
+        document.getElementById('cnt-unmarked').textContent = regs.length - present - absent;
+
+        var btns = root.querySelectorAll('.att-btn');
+        for (var b = 0; b < btns.length; b++) {
+          var rId = btns[b].getAttribute('data-reg');
+          var val = btns[b].getAttribute('data-val');
+          btns[b].classList.toggle('active', marks[rId] === val);
+        }
+
+        var saveBtn = document.getElementById('save-att-btn');
+        saveBtn.disabled = !dirty || regs.length === 0;
+        var stateEl = document.getElementById('save-state');
+        if (dirty) {
+          stateEl.textContent = 'You have unsaved changes.';
+          stateEl.style.color = '#92400e';
+          stateEl.style.fontWeight = '600';
+        } else if (savedLabel) {
+          stateEl.textContent = 'Attendance saved at ' + savedLabel + '.';
+          stateEl.style.color = '#065f46';
+          stateEl.style.fontWeight = '500';
+        } else {
+          stateEl.textContent = 'All changes saved.';
+          stateEl.style.color = '#475569';
+          stateEl.style.fontWeight = '400';
+        }
+      }
+
+      var toggleBtns = root.querySelectorAll('.att-btn');
+      for (var t = 0; t < toggleBtns.length; t++) {
+        toggleBtns[t].addEventListener('click', function () {
+          var id = this.getAttribute('data-reg');
+          var val = this.getAttribute('data-val');
+          marks[id] = marks[id] === val ? '' : val;
+          refreshUI();
+        });
+      }
+
+      document.getElementById('mark-all-btn').addEventListener('click', function () {
+        for (var i = 0; i < regs.length; i++) marks[regs[i].reg.id] = 'present';
+        refreshUI();
+      });
+
+      document.getElementById('clear-all-btn').addEventListener('click', function () {
+        for (var i = 0; i < regs.length; i++) marks[regs[i].reg.id] = '';
+        refreshUI();
+      });
+
+      document.getElementById('save-att-btn').addEventListener('click', function () {
+        var fresh = loadData();
+        var present = 0;
+        var absent = 0;
+        for (var i = 0; i < fresh.registrations.length; i++) {
+          var r = fresh.registrations[i];
+          if (r.eventId === selected.id && marks.hasOwnProperty(r.id)) {
+            if (marks[r.id]) r.attendance = marks[r.id];
+            else delete r.attendance;
+            original[r.id] = marks[r.id];
+            if (marks[r.id] === 'present') present++;
+            else if (marks[r.id] === 'absent') absent++;
+          }
+        }
+        saveData(fresh);
+        savedLabel = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        refreshUI();
+        var unmarked = regs.length - present - absent;
+        showToast('success', 'Attendance saved', present + ' present, ' + absent + ' absent' + (unmarked ? ', ' + unmarked + ' not marked.' : '.'));
+      });
+
+      document.getElementById('att-picker').addEventListener('change', function () {
+        window.location.href = 'organizer-attendance.html?id=' + encodeURIComponent(this.value);
+      });
+
+      refreshUI();
+    });
+  </script>
+</body>
+</html>

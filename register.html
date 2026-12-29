@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration | BiT Campus Events</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth-page">
+    <aside class="auth-side">
+      <img src="img/campus.jpg" alt="Students walking on campus" class="bg">
+      <div class="auth-side-content">
+        <a href="index.html" class="logo logo-light">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+          <span class="logo-text">
+            <span class="logo-title">Bahir Dar Institute of Technology</span>
+            <span class="logo-sub">Campus and Event Management System</span>
+          </span>
+        </a>
+        <div>
+          <span class="auth-gold-bar"></span>
+          <p class="auth-side-title">Discover, organise and take part in campus life at BiT.</p>
+          <p class="auth-side-text">One platform for students, event organisers and administrators of Bahir Dar Institute of Technology.</p>
+        </div>
+        <p class="text-xs" style="color: #cbd5e1;">Bahir Dar University &middot; Bahir Dar Institute of Technology</p>
+      </div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-top">
+        <a href="index.html" class="logo logo-compact auth-mobile-logo">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+          <span class="logo-text">
+            <span class="logo-title">Bahir Dar Institute of Technology</span>
+            <span class="logo-sub">Campus Events</span>
+          </span>
+        </a>
+        <a href="index.html" class="text-small" style="font-weight: 600; color: #08387f;">Back to website</a>
+      </div>
+
+      <div class="auth-form-area">
+        <div class="auth-box">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo" class="auth-seal">
+          <h1>Student Registration</h1>
+          <p class="auth-subtitle">Create your student account to register for campus events. Your account is active immediately.</p>
+
+          <form id="register-form" novalidate>
+            <div class="alert alert-error mb-3 hidden" id="reg-form-error"></div>
+
+            <div class="form-group">
+              <label for="r-name">Full Name<span class="required">*</span></label>
+              <input type="text" id="r-name" class="form-control" placeholder="e.g. Meron Tadesse" autocomplete="name">
+              <p class="form-error hidden" id="err-r-name"></p>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="r-id">Student ID<span class="required">*</span></label>
+                <input type="text" id="r-id" class="form-control" placeholder="BDU1402317">
+                <p class="form-error hidden" id="err-r-id"></p>
+              </div>
+              <div class="form-group">
+                <label for="r-dep">Department<span class="required">*</span></label>
+                <select id="r-dep" class="form-control">
+                  <option value="">Select department</option>
+                </select>
+                <p class="form-error hidden" id="err-r-dep"></p>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="r-email">Email Address<span class="required">*</span></label>
+              <input type="email" id="r-email" class="form-control" placeholder="name@example.et" autocomplete="email">
+              <p class="form-error hidden" id="err-r-email"></p>
+            </div>
+
+            <div class="form-group">
+              <label for="r-pass">Password<span class="required">*</span></label>
+              <div class="password-wrap">
+                <input type="password" id="r-pass" class="form-control" autocomplete="new-password">
+                <button type="button" class="password-toggle" data-target="r-pass">Show</button>
+              </div>
+              <p class="form-hint">At least 8 characters, with letters and numbers.</p>
+              <p class="form-error hidden" id="err-r-pass"></p>
+            </div>
+
+            <div class="strength-bar hidden" id="strength-bar">
+              <span class="strength-seg" id="seg-1"></span>
+              <span class="strength-seg" id="seg-2"></span>
+              <span class="strength-seg" id="seg-3"></span>
+              <span class="strength-seg" id="seg-4"></span>
+              <span class="strength-label" id="strength-label">Weak</span>
+            </div>
+
+            <div class="form-group">
+              <label for="r-confirm">Confirm Password<span class="required">*</span></label>
+              <div class="password-wrap">
+                <input type="password" id="r-confirm" class="form-control" autocomplete="new-password">
+                <button type="button" class="password-toggle" data-target="r-confirm">Show</button>
+              </div>
+              <p class="form-error hidden" id="err-r-confirm"></p>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-full">Register</button>
+          </form>
+
+          <p class="text-center mt-4" style="font-size: 15px; color: #475569;">
+            Already have an account? <a href="login.html" style="font-weight: 600; color: #08387f;">Back to Login</a>
+          </p>
+          <p class="text-center text-xs text-muted mt-2">Event Organizer and Administrator accounts are created by the Administrator.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var depSelect = document.getElementById('r-dep');
+      for (var i = 0; i < DEPARTMENTS.length; i++) {
+        var opt = document.createElement('option');
+        opt.value = DEPARTMENTS[i];
+        opt.textContent = DEPARTMENTS[i];
+        depSelect.appendChild(opt);
+      }
+
+      var passInput = document.getElementById('r-pass');
+      var strengthBar = document.getElementById('strength-bar');
+      var strengthLabel = document.getElementById('strength-label');
+
+      passInput.addEventListener('input', function () {
+        var v = passInput.value;
+        if (!v) {
+          strengthBar.classList.add('hidden');
+          return;
+        }
+        strengthBar.classList.remove('hidden');
+        var score = 0;
+        if (v.length >= 8) score++;
+        if (/\d/.test(v)) score++;
+        if (/[a-zA-Z]/.test(v)) score++;
+        if (/[^a-zA-Z0-9]/.test(v)) score++;
+
+        for (var s = 1; s <= 4; s++) {
+          var seg = document.getElementById('seg-' + s);
+          seg.className = 'strength-seg';
+          if (s <= score) {
+            seg.classList.add(score >= 3 ? 'strong' : 'weak');
+          }
+        }
+        strengthLabel.textContent = score >= 3 ? 'Strong' : score === 2 ? 'Fair' : 'Weak';
+      });
+
+      function setErr(inputId, errId, msg) {
+        var input = document.getElementById(inputId);
+        var err = document.getElementById(errId);
+        if (msg) {
+          input.classList.add('is-invalid');
+          err.textContent = msg;
+          err.classList.remove('hidden');
+        } else {
+          input.classList.remove('is-invalid');
+          err.textContent = '';
+          err.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('register-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('r-name').value.trim();
+        var studentId = document.getElementById('r-id').value.trim();
+        var dep = depSelect.value;
+        var email = document.getElementById('r-email').value.trim();
+        var pass = passInput.value;
+        var confirm = document.getElementById('r-confirm').value;
+        var formErr = document.getElementById('reg-form-error');
+        formErr.classList.add('hidden');
+
+        var ok = true;
+        if (name.split(/\s+/).length < 2) {
+          setErr('r-name', 'err-r-name', 'Please enter your full name (first and last name).');
+          ok = false;
+        } else setErr('r-name', 'err-r-name', '');
+
+        if (!/^BDU\d{6,8}$/i.test(studentId)) {
+          setErr('r-id', 'err-r-id', 'Use the format on your student ID card, e.g. BDU1402317.');
+          ok = false;
+        } else setErr('r-id', 'err-r-id', '');
+
+        if (!dep) {
+          setErr('r-dep', 'err-r-dep', 'Please select your department.');
+          ok = false;
+        } else setErr('r-dep', 'err-r-dep', '');
+
+        if (!/^\S+@\S+\.\S+$/.test(email)) {
+          setErr('r-email', 'err-r-email', 'Please enter a valid email address.');
+          ok = false;
+        } else setErr('r-email', 'err-r-email', '');
+
+        if (pass.length < 8) {
+          setErr('r-pass', 'err-r-pass', 'Password must be at least 8 characters.');
+          ok = false;
+        } else if (!/\d/.test(pass) || !/[a-zA-Z]/.test(pass)) {
+          setErr('r-pass', 'err-r-pass', 'Use a combination of letters and numbers.');
+          ok = false;
+        } else setErr('r-pass', 'err-r-pass', '');
+
+        if (!confirm || confirm !== pass) {
+          setErr('r-confirm', 'err-r-confirm', 'Passwords do not match.');
+          ok = false;
+        } else setErr('r-confirm', 'err-r-confirm', '');
+
+        if (!ok) return;
+
+        var data = loadData();
+        for (var j = 0; j < data.users.length; j++) {
+          if (data.users[j].email.toLowerCase() === email.toLowerCase()) {
+            formErr.textContent = 'An account with this email address already exists.';
+            formErr.classList.remove('hidden');
+            return;
+          }
+          if (data.users[j].studentId && data.users[j].studentId.toLowerCase() === studentId.toLowerCase()) {
+            formErr.textContent = 'This Student ID is already registered.';
+            formErr.classList.remove('hidden');
+            return;
+          }
+        }
+
+        var newUser = {
+          id: 'u-' + Date.now(),
+          name: name,
+          studentId: studentId.toUpperCase(),
+          email: email,
+          department: dep,
+          password: pass,
+          role: 'student',
+          status: 'active',
+          joined: new Date().toISOString()
+        };
+        data.users.push(newUser);
+        saveData(data);
+        setCurrentUserId(newUser.id);
+        window.location.href = 'student-dashboard.html';
+      });
+    });
+  </script>
+</body>
+</html>

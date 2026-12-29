@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus and Event Management System | BiT, Bahir Dar University</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="top-bar">
+        <div class="container top-bar-inner">
+          <span>Bahir Dar University &middot; Bahir Dar Institute of Technology</span>
+          <a href="https://www.bdu.edu.et/bit/" target="_blank" rel="noreferrer">Official BiT website &#8599;</a>
+        </div>
+      </div>
+      <div class="container header-inner">
+        <a href="index.html" class="logo">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+          <span class="logo-text">
+            <span class="logo-title">Bahir Dar Institute of Technology</span>
+            <span class="logo-sub">Campus and Event Management System</span>
+          </span>
+        </a>
+        <nav class="main-nav" aria-label="Main">
+          <a href="index.html" class="nav-link active">Home</a>
+          <a href="events.html" class="nav-link">Events</a>
+          <a href="about.html" class="nav-link">About</a>
+          <a href="contact.html" class="nav-link">Contact</a>
+          <a href="login.html" class="btn btn-primary btn-sm nav-cta" data-account-btn>Login</a>
+        </nav>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
+      </div>
+      <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile">
+        <a href="index.html" class="nav-link active">Home</a>
+        <a href="events.html" class="nav-link">Events</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <div class="mobile-cta">
+          <a href="login.html" class="btn btn-primary btn-full" data-account-btn>Login</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-bar"></span>Campus and Event Management System</p>
+            <h1>Welcome to Bahir Dar Institute of Technology</h1>
+            <p class="hero-text">Discover campus events, stay informed about university activities, and connect with the vibrant academic community of Bahir Dar University.</p>
+            <div class="hero-actions">
+              <a href="events.html" class="btn btn-primary btn-lg">Explore Events &rarr;</a>
+              <a href="login.html" class="btn btn-outline btn-lg">Login</a>
+            </div>
+            <dl class="hero-stats">
+              <div>
+                <dt class="hero-stat-num" id="upcoming-count">6</dt>
+                <dd class="hero-stat-label">Upcoming events</dd>
+              </div>
+              <div>
+                <dt class="hero-stat-num">3</dt>
+                <dd class="hero-stat-label">Simple steps to join</dd>
+              </div>
+              <div>
+                <dt class="hero-stat-num">1</dt>
+                <dd class="hero-stat-label">Shared campus platform</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="hero-media">
+            <img src="img/campus.jpg" alt="Students walking across the Bahir Dar Institute of Technology campus">
+            <div id="next-event-slot"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-paper">
+        <div class="container about-home-grid">
+          <div>
+            <div class="section-header">
+              <div>
+                <p class="eyebrow"><span class="eyebrow-bar"></span>About the platform</p>
+                <h2>One place for campus life at BiT</h2>
+                <p class="section-text">The Campus and Event Management System helps students discover university activities, participate in events and stay connected with campus life, while giving organisers and administrators a clear, reliable way to manage them.</p>
+              </div>
+            </div>
+            <a href="about.html" class="btn btn-ghost mt-4">Learn more about the system &rarr;</a>
+          </div>
+          <div class="feature-grid">
+            <div class="feature-card">
+              <span class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              </span>
+              <h3>Discover activities</h3>
+              <p>Browse approved conferences, workshops, seminars, competitions, cultural and sports events in one place.</p>
+            </div>
+            <div class="feature-card">
+              <span class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+              </span>
+              <h3>Register in seconds</h3>
+              <p>Reserve your place with your student account and cancel any time before the event begins.</p>
+            </div>
+            <div class="feature-card">
+              <span class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <h3>Organise with ease</h3>
+              <p>Faculties, clubs and offices submit events, follow approval status and manage attendance.</p>
+            </div>
+            <div class="feature-card">
+              <span class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              </span>
+              <h3>Reviewed and trusted</h3>
+              <p>Every event is reviewed by the administration before it appears publicly on the platform.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-bar"></span>Upcoming events</p>
+              <h2>What is happening on campus</h2>
+              <p class="section-text">A selection of approved upcoming events at Bahir Dar Institute of Technology.</p>
+            </div>
+            <a href="events.html" class="btn btn-outline">View all events &rarr;</a>
+          </div>
+          <div class="events-grid" id="home-events-grid"></div>
+        </div>
+      </section>
+
+      <section class="section-navy">
+        <div class="container cta-row">
+          <div>
+            <h2>Ready to take part?</h2>
+            <p>Create your student account with your Student ID to register for campus events. Your account is active immediately.</p>
+          </div>
+          <div class="cta-actions">
+            <a href="register.html" class="btn btn-light btn-lg">Register as Student</a>
+            <a href="events.html" class="btn btn-outline-light btn-lg">Browse Events</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="logo logo-light">
+            <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+            <span class="logo-text">
+              <span class="logo-title">Bahir Dar Institute of Technology</span>
+              <span class="logo-sub">Campus and Event Management System</span>
+            </span>
+          </a>
+          <p class="footer-desc">The central platform for discovering, organising and participating in campus events at Bahir Dar Institute of Technology, Bahir Dar University.</p>
+          <p class="footer-motto">&ldquo;Wisdom at the Source of the Blue Nile&rdquo;</p>
+        </div>
+        <div>
+          <h3 class="footer-heading">Navigate</h3>
+          <ul class="footer-list">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="events.html">Events</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="register.html">Student Registration</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-heading">Institution</h3>
+          <ul class="footer-list">
+            <li>Bahir Dar University</li>
+            <li>Bahir Dar Institute of Technology</li>
+            <li><a href="https://www.bdu.edu.et/bit/" target="_blank" rel="noreferrer">bdu.edu.et/bit &#8599;</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-heading">Contact</h3>
+          <ul class="footer-list">
+            <li>[Events Office address], Bahir Dar, Ethiopia</li>
+            <li>[+251 XX XXX XXXX]</li>
+            <li>[events-office@email placeholder]</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-bottom-inner">
+          <span>&copy; <span data-year>2026</span> Bahir Dar Institute of Technology, Bahir Dar University.</span>
+          <span>Campus and Event Management System &middot; Prototype</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var data = loadData();
+      var lists = getPublishedEvents(data);
+      var upcoming = lists.upcoming;
+
+      document.getElementById('upcoming-count').textContent = upcoming.length;
+
+      var next = null;
+      for (var i = 0; i < upcoming.length; i++) {
+        if (upcoming[i].date > TODAY_ISO) {
+          next = upcoming[i];
+          break;
+        }
+      }
+      if (!next && upcoming.length > 0) {
+        next = upcoming[0];
+      }
+
+      if (next) {
+        var d = parseDay(next.date);
+        var month = d.toLocaleDateString('en-GB', { month: 'short' });
+        var day = Number(next.date.slice(8));
+        document.getElementById('next-event-slot').innerHTML =
+          '<a href="event-details.html?id=' + esc(next.id) + '" class="next-event-card">' +
+            '<span class="date-box">' +
+              '<span class="date-box-month">' + month + '</span>' +
+              '<span class="date-box-day">' + day + '</span>' +
+            '</span>' +
+            '<span class="next-event-info">' +
+              '<span class="next-event-label">Next on campus</span>' +
+              '<span class="next-event-title">' + esc(next.title) + '</span>' +
+              '<span class="next-event-venue">' + esc(next.venue) + '</span>' +
+            '</span>' +
+          '</a>';
+      }
+
+      var gridHtml = '';
+      for (var j = 0; j < upcoming.length && j < 3; j++) {
+        gridHtml += buildEventCard(data, upcoming[j], 'event-details.html?id=' + upcoming[j].id, false);
+      }
+      document.getElementById('home-events-grid').innerHTML = gridHtml;
+    });
+  </script>
+</body>
+</html>

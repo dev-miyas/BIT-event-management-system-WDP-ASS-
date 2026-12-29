@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | BiT Campus Events</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Close menu">&times;</button>
+      <div class="sidebar-brand">
+        <a href="admin-dashboard.html" class="logo logo-light logo-compact">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+          <span class="logo-text">
+            <span class="logo-title">Bahir Dar Institute of Technology</span>
+            <span class="logo-sub">Campus and Event Management System</span>
+          </span>
+        </a>
+        <span class="portal-tag">Administration</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Administration">
+        <a href="admin-dashboard.html" class="sidebar-link active"><span class="label">Dashboard</span></a>
+        <a href="admin-users.html" class="sidebar-link"><span class="label">Manage Users</span></a>
+        <a href="admin-approvals.html" class="sidebar-link"><span class="label">Event Approvals</span><span class="nav-badge hidden" id="admin-pending-badge">0</span></a>
+        <div class="sidebar-bottom">
+          <a href="index.html" class="sidebar-link"><span class="label">Public website</span></a>
+          <button type="button" class="sidebar-link" data-logout><span class="label">Logout</span></button>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="sidebar-open" aria-label="Open menu">&#9776;</button>
+          <span class="topbar-portal">Administration</span>
+        </div>
+        <div class="topbar-user">
+          <div class="topbar-user-info">
+            <p class="topbar-user-name" id="topbar-user-name"></p>
+            <p class="topbar-user-role" id="topbar-user-role"></p>
+          </div>
+          <span class="avatar" id="topbar-avatar"></span>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="page-header">
+          <div>
+            <h1 id="admin-welcome">Welcome</h1>
+            <p>Overview of user accounts and event submissions.</p>
+          </div>
+          <a href="admin-approvals.html" class="btn btn-primary">Review Submissions</a>
+        </div>
+
+        <div class="stat-grid-5">
+          <div class="stat-card">
+            <p class="stat-label">Total Users</p>
+            <p class="stat-value" id="a-stat-users">0</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Total Students</p>
+            <p class="stat-value" id="a-stat-students">0</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Total Organizers</p>
+            <p class="stat-value" id="a-stat-organizers">0</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Total Events</p>
+            <p class="stat-value" id="a-stat-events">0</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Pending Submissions</p>
+            <p class="stat-value" id="a-stat-pending">0</p>
+          </div>
+        </div>
+
+        <div class="alert alert-warning mt-4 hidden" id="admin-pending-alert"></div>
+
+        <div class="dash-split">
+          <section class="card">
+            <header class="card-header">
+              <h2>Recently submitted events</h2>
+              <a href="admin-approvals.html" class="text-small" style="font-weight: 600; color: #08387f;">View all</a>
+            </header>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Event</th><th>Submitted</th><th>Status</th></tr>
+                </thead>
+                <tbody id="recent-events-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <header class="card-header">
+              <h2>System information</h2>
+            </header>
+            <div class="card-body">
+              <dl id="sys-info-list"></dl>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var session = requireRole('admin');
+      if (!session) return;
+      var data = session.data;
+      var user = session.user;
+
+      document.getElementById('admin-welcome').textContent = 'Welcome, ' + user.name.split(' ')[0];
+
+      var students = data.users.filter(function (u) { return u.role === 'student'; });
+      var organizers = data.users.filter(function (u) { return u.role === 'organizer'; });
+      var pending = data.events.filter(function (e) { return e.status === 'pending'; });
+
+      document.getElementById('a-stat-users').textContent = data.users.length;
+      document.getElementById('a-stat-students').textContent = students.length;
+      document.getElementById('a-stat-organizers').textContent = organizers.length;
+      document.getElementById('a-stat-events').textContent = data.events.length;
+      document.getElementById('a-stat-pending').textContent = pending.length;
+
+      if (pending.length > 0) {
+        var alertEl = document.getElementById('admin-pending-alert');
+        alertEl.innerHTML =
+          '<div><p class="alert-title">' + pending.length + ' event ' + (pending.length === 1 ? 'submission is' : 'submissions are') + ' awaiting review</p>' +
+          '<p>Pending events are not publicly visible until approved. <a href="admin-approvals.html" style="font-weight: 600; text-decoration: underline;">Open Event Approvals</a></p></div>';
+        alertEl.classList.remove('hidden');
+      }
+
+      var recent = data.events.slice().sort(function (a, b) {
+        return b.submittedAt.localeCompare(a.submittedAt);
+      }).slice(0, 6);
+
+      var rowsHtml = '';
+      for (var i = 0; i < recent.length; i++) {
+        var ev = recent[i];
+        var org = findUser(data, ev.organizerId);
+        rowsHtml +=
+          '<tr>' +
+            '<td><div class="table-cell-flex"><img src="' + esc(ev.image) + '" alt="" class="list-thumb-sm"><div><p style="font-weight: 600; color: #062a61;">' + esc(ev.title) + '</p><p class="text-xs text-muted">' + esc(org ? org.name : 'Unknown') + '</p></div></div></td>' +
+            '<td class="nowrap">' + formatDate(ev.submittedAt.slice(0, 10), false) + '</td>' +
+            '<td>' + statusBadgeHtml(lifecycleStatus(ev)) + '</td>' +
+          '</tr>';
+      }
+      document.getElementById('recent-events-body').innerHTML = rowsHtml;
+
+      var reviewed = data.events.filter(function (e) { return e.reviewedAt; }).sort(function (a, b) {
+        return b.reviewedAt.localeCompare(a.reviewedAt);
+      });
+      var lastReview = reviewed.length > 0 ? formatDate(reviewed[0].reviewedAt.slice(0, 10), false) : '-';
+
+      var info = [
+        ['System', 'Campus and Event Management System'],
+        ['Institution', 'Bahir Dar Institute of Technology'],
+        ['Published events', String(data.events.filter(function (e) { return e.status === 'approved'; }).length)],
+        ['Active registrations', String(data.registrations.filter(function (r) { return !r.cancelled; }).length)],
+        ['Inactive accounts', String(data.users.filter(function (u) { return u.status === 'inactive'; }).length)],
+        ['Last review', lastReview],
+        ['Version', '1.0 (prototype)']
+      ];
+      var infoHtml = '';
+      for (var j = 0; j < info.length; j++) {
+        infoHtml += '<div class="sys-info-row"><dt>' + info[j][0] + '</dt><dd>' + info[j][1] + '</dd></div>';
+      }
+      document.getElementById('sys-info-list').innerHTML = infoHtml;
+    });
+  </script>
+</body>
+</html>

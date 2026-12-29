@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users | Administration</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Close menu">&times;</button>
+      <div class="sidebar-brand">
+        <a href="admin-dashboard.html" class="logo logo-light logo-compact">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+          <span class="logo-text">
+            <span class="logo-title">Bahir Dar Institute of Technology</span>
+            <span class="logo-sub">Campus and Event Management System</span>
+          </span>
+        </a>
+        <span class="portal-tag">Administration</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Administration">
+        <a href="admin-dashboard.html" class="sidebar-link"><span class="label">Dashboard</span></a>
+        <a href="admin-users.html" class="sidebar-link active"><span class="label">Manage Users</span></a>
+        <a href="admin-approvals.html" class="sidebar-link"><span class="label">Event Approvals</span><span class="nav-badge hidden" id="admin-pending-badge">0</span></a>
+        <div class="sidebar-bottom">
+          <a href="index.html" class="sidebar-link"><span class="label">Public website</span></a>
+          <button type="button" class="sidebar-link" data-logout><span class="label">Logout</span></button>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="sidebar-open" aria-label="Open menu">&#9776;</button>
+          <span class="topbar-portal">Administration</span>
+        </div>
+        <div class="topbar-user">
+          <div class="topbar-user-info">
+            <p class="topbar-user-name" id="topbar-user-name"></p>
+            <p class="topbar-user-role" id="topbar-user-role"></p>
+          </div>
+          <span class="avatar" id="topbar-avatar"></span>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="page-header">
+          <div>
+            <h1>Manage Users</h1>
+            <p>Student, organizer and administrator accounts.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="open-add-btn">+ Add Organizer or Admin</button>
+        </div>
+
+        <div class="card">
+          <div style="padding: 4px 12px 0;">
+            <div class="tabs" id="user-tabs">
+              <button type="button" class="tab-btn active" data-tab="all">All users <span class="tab-count" id="cnt-all">0</span></button>
+              <button type="button" class="tab-btn" data-tab="student">Students <span class="tab-count" id="cnt-student">0</span></button>
+              <button type="button" class="tab-btn" data-tab="organizer">Organizers <span class="tab-count" id="cnt-organizer">0</span></button>
+              <button type="button" class="tab-btn" data-tab="admin">Administrators <span class="tab-count" id="cnt-admin">0</span></button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Full Name</th>
+                  <th>Student ID</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <span id="page-summary">Showing 0 of 0</span>
+            <div class="pagination-controls">
+              <button type="button" class="btn btn-sm btn-outline" id="prev-page-btn">&larr;</button>
+              <span id="page-indicator">Page 1 of 1</span>
+              <button type="button" class="btn btn-sm btn-outline" id="next-page-btn">&rarr;</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="view-user-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>User details</h2>
+        <button type="button" class="modal-close" onclick="closeModal('view-user-modal')">&times;</button>
+      </div>
+      <div class="modal-body" id="view-user-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('view-user-modal')">Close</button>
+        <button type="button" class="btn btn-primary" id="view-to-edit-btn">Edit User</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="edit-user-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Edit user</h2>
+        <button type="button" class="modal-close" onclick="closeModal('edit-user-modal')">&times;</button>
+      </div>
+      <form id="edit-user-form" novalidate>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="u-name">Full Name<span class="required">*</span></label>
+            <input type="text" id="u-name" class="form-control">
+            <p class="form-error hidden" id="err-u-name"></p>
+          </div>
+          <div class="form-group">
+            <label for="u-email">Email Address<span class="required">*</span></label>
+            <input type="email" id="u-email" class="form-control">
+            <p class="form-error hidden" id="err-u-email"></p>
+          </div>
+          <div class="form-group hidden" id="u-sid-wrap">
+            <label for="u-sid">Student ID<span class="required">*</span></label>
+            <input type="text" id="u-sid" class="form-control">
+            <p class="form-error hidden" id="err-u-sid"></p>
+          </div>
+          <div class="form-group">
+            <label for="u-dep" id="u-dep-label">Department<span class="required">*</span></label>
+            <input type="text" id="u-dep" class="form-control">
+            <select id="u-dep-select" class="form-control hidden"></select>
+            <p class="form-error hidden" id="err-u-dep"></p>
+          </div>
+          <p class="text-xs text-muted" id="u-role-note"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('edit-user-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="add-user-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Add organizer or administrator</h2>
+        <button type="button" class="modal-close" onclick="closeModal('add-user-modal')">&times;</button>
+      </div>
+      <form id="add-user-form" novalidate>
+        <div class="modal-body">
+          <div class="alert alert-info mb-3">Students create their own accounts. Use this form for Event Organizer and Administrator accounts.</div>
+          <div class="form-group">
+            <label for="a-role">Role<span class="required">*</span></label>
+            <select id="a-role" class="form-control">
+              <option value="organizer">Event Organizer</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="a-name">Full Name<span class="required">*</span></label>
+            <input type="text" id="a-name" class="form-control">
+            <p class="form-error hidden" id="err-a-name"></p>
+          </div>
+          <div class="form-group">
+            <label for="a-email">Email Address<span class="required">*</span></label>
+            <input type="email" id="a-email" class="form-control">
+            <p class="form-error hidden" id="err-a-email"></p>
+          </div>
+          <div class="form-group">
+            <label for="a-dep">Department / Office<span class="required">*</span></label>
+            <input type="text" id="a-dep" class="form-control" placeholder="e.g. Faculty of Computing">
+            <p class="form-error hidden" id="err-a-dep"></p>
+          </div>
+          <div class="form-group">
+            <label for="a-pass">Temporary Password<span class="required">*</span></label>
+            <input type="text" id="a-pass" class="form-control">
+            <p class="form-hint">Share it securely; the user can change it after logging in.</p>
+            <p class="form-error hidden" id="err-a-pass"></p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('add-user-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="toggle-user-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="toggle-title">Deactivate account?</h2>
+        <button type="button" class="modal-close" onclick="closeModal('toggle-user-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="toggle-text"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('toggle-user-modal')">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-toggle-btn">Deactivate</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    var PAGE_SIZE = 10;
+    var activeTab = 'all';
+    var currentPage = 0;
+    var activeViewId = null;
+    var activeEditId = null;
+    var activeToggleId = null;
+
+    function roleRank(r) {
+      if (r === 'admin') return 0;
+      if (r === 'organizer') return 1;
+      return 2;
+    }
+
+    function openEditUser(id) {
+      var data = loadData();
+      var u = findUser(data, id);
+      if (!u) return;
+      activeEditId = id;
+      document.getElementById('u-name').value = u.name;
+      document.getElementById('u-email').value = u.email;
+      document.getElementById('u-sid').value = u.studentId || '';
+      document.getElementById('err-u-name').classList.add('hidden');
+      document.getElementById('err-u-email').classList.add('hidden');
+      document.getElementById('err-u-sid').classList.add('hidden');
+      document.getElementById('err-u-dep').classList.add('hidden');
+
+      var sidWrap = document.getElementById('u-sid-wrap');
+      var depInput = document.getElementById('u-dep');
+      var depSelect = document.getElementById('u-dep-select');
+      if (u.role === 'student') {
+        sidWrap.classList.remove('hidden');
+        document.getElementById('u-dep-label').innerHTML = 'Department<span class="required">*</span>';
+        depInput.classList.add('hidden');
+        depSelect.classList.remove('hidden');
+        depSelect.value = u.department;
+      } else {
+        sidWrap.classList.add('hidden');
+        document.getElementById('u-dep-label').innerHTML = 'Department / Office<span class="required">*</span>';
+        depInput.classList.remove('hidden');
+        depSelect.classList.add('hidden');
+        depInput.value = u.department;
+      }
+      document.getElementById('u-role-note').textContent = 'Role: ' + ROLE_LABELS[u.role] + '. Roles are fixed when an account is created.';
+      openModal('edit-user-modal');
+    }
+
+    function renderUsers() {
+      var session = requireRole('admin');
+      if (!session) return;
+      var data = session.data;
+      var me = session.user;
+
+      document.getElementById('cnt-all').textContent = data.users.length;
+      document.getElementById('cnt-student').textContent = data.users.filter(function (u) { return u.role === 'student'; }).length;
+      document.getElementById('cnt-organizer').textContent = data.users.filter(function (u) { return u.role === 'organizer'; }).length;
+      document.getElementById('cnt-admin').textContent = data.users.filter(function (u) { return u.role === 'admin'; }).length;
+
+      var list = data.users.filter(function (u) {
+        return activeTab === 'all' || u.role === activeTab;
+      }).sort(function (a, b) {
+        if (a.role === b.role) return a.name.localeCompare(b.name);
+        return roleRank(a.role) - roleRank(b.role);
+      });
+
+      var totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      if (currentPage >= totalPages) currentPage = totalPages - 1;
+      var start = currentPage * PAGE_SIZE;
+      var rows = list.slice(start, start + PAGE_SIZE);
+
+      var html = '';
+      for (var i = 0; i < rows.length; i++) {
+        var u = rows[i];
+        var isMe = u.id === me.id;
+        var stBadge = u.status === 'active'
+          ? '<span class="badge badge-green"><span class="badge-dot"></span>Active</span>'
+          : '<span class="badge badge-slate"><span class="badge-dot"></span>Inactive</span>';
+        html +=
+          '<tr>' +
+            '<td><div class="table-cell-flex"><span class="avatar avatar-sm">' + getInitials(u.name) + '</span><span style="font-weight: 600; color: #062a61;">' + esc(u.name) + (isMe ? ' <span class="text-xs text-muted" style="font-weight: 400;">(you)</span>' : '') + '</span></div></td>' +
+            '<td>' + (u.studentId ? '<span class="mono">' + esc(u.studentId) + '</span>' : '<span class="text-muted">-</span>') + '</td>' +
+            '<td>' + esc(u.email) + '</td>' +
+            '<td>' + roleBadgeHtml(u.role) + '</td>' +
+            '<td>' + stBadge + '</td>' +
+            '<td><div class="table-actions">' +
+              '<button type="button" class="btn btn-sm btn-ghost" data-view-user="' + esc(u.id) + '">View</button>' +
+              '<button type="button" class="btn btn-sm btn-ghost" data-edit-user="' + esc(u.id) + '">Edit</button>' +
+              '<button type="button" class="btn btn-sm ' + (u.status === 'active' ? 'btn-danger-ghost' : 'btn-outline') + '" data-toggle-user="' + esc(u.id) + '"' + (isMe ? ' disabled' : '') + '>' + (u.status === 'active' ? 'Deactivate' : 'Activate') + '</button>' +
+            '</div></td>' +
+          '</tr>';
+      }
+      document.getElementById('users-tbody').innerHTML = html;
+
+      document.getElementById('page-summary').textContent = 'Showing ' + (list.length ? start + 1 : 0) + '-' + Math.min(list.length, start + PAGE_SIZE) + ' of ' + list.length;
+      document.getElementById('page-indicator').textContent = 'Page ' + (currentPage + 1) + ' of ' + totalPages;
+      document.getElementById('prev-page-btn').disabled = currentPage === 0;
+      document.getElementById('next-page-btn').disabled = currentPage >= totalPages - 1;
+
+      var vBtns = document.querySelectorAll('[data-view-user]');
+      for (var v = 0; v < vBtns.length; v++) {
+        vBtns[v].addEventListener('click', function () {
+          var id = this.getAttribute('data-view-user');
+          var usr = findUser(data, id);
+          if (!usr) return;
+          activeViewId = id;
+          var info = [
+            ['Email', usr.email]
+          ];
+          if (usr.studentId) info.push(['Student ID', usr.studentId]);
+          info.push([usr.role === 'student' ? 'Department' : 'Department / Office', usr.department]);
+          info.push(['Account created', formatDate(usr.joined.slice(0, 10))]);
+          if (usr.role === 'student') {
+            var regCount = data.registrations.filter(function (r) { return r.studentId === usr.id && !r.cancelled; }).length;
+            info.push(['Event registrations', String(regCount)]);
+          }
+          if (usr.role === 'organizer') {
+            var evCount = data.events.filter(function (e) { return e.organizerId === usr.id; }).length;
+            info.push(['Events created', String(evCount)]);
+          }
+          var dl = '';
+          for (var d = 0; d < info.length; d++) {
+            dl += '<div class="sys-info-row"><dt>' + info[d][0] + '</dt><dd>' + esc(info[d][1]) + '</dd></div>';
+          }
+          document.getElementById('view-user-body').innerHTML =
+            '<div class="inline-flex-gap" style="gap: 16px;">' +
+              '<span class="avatar avatar-lg">' + getInitials(usr.name) + '</span>' +
+              '<div><p class="serif" style="font-size: 22px; font-weight: 600; color: #062a61;">' + esc(usr.name) + '</p>' +
+              '<div class="inline-flex-gap mt-1">' + roleBadgeHtml(usr.role) +
+              (usr.status === 'active' ? '<span class="badge badge-green"><span class="badge-dot"></span>Active</span>' : '<span class="badge badge-slate"><span class="badge-dot"></span>Inactive</span>') +
+              '</div></div>' +
+            '</div>' +
+            '<dl class="mt-4">' + dl + '</dl>';
+          openModal('view-user-modal');
+        });
+      }
+
+      var eBtns = document.querySelectorAll('[data-edit-user]');
+      for (var e = 0; e < eBtns.length; e++) {
+        eBtns[e].addEventListener('click', function () {
+          openEditUser(this.getAttribute('data-edit-user'));
+        });
+      }
+
+      var tBtns = document.querySelectorAll('[data-toggle-user]');
+      for (var t = 0; t < tBtns.length; t++) {
+        tBtns[t].addEventListener('click', function () {
+          var id = this.getAttribute('data-toggle-user');
+          var usr = findUser(data, id);
+          if (!usr) return;
+          activeToggleId = id;
+          var isAct = usr.status === 'active';
+          document.getElementById('toggle-title').textContent = isAct ? 'Deactivate account?' : 'Activate account?';
+          document.getElementById('toggle-text').innerHTML = isAct
+            ? '<strong>' + esc(usr.name) + '</strong> will no longer be able to log in. Their records are kept and the account can be reactivated at any time.'
+            : '<strong>' + esc(usr.name) + '</strong> will be able to log in again.';
+          var btn = document.getElementById('confirm-toggle-btn');
+          btn.textContent = isAct ? 'Deactivate' : 'Activate';
+          btn.className = 'btn ' + (isAct ? 'btn-danger' : 'btn-success');
+          openModal('toggle-user-modal');
+        });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var depSelect = document.getElementById('u-dep-select');
+      for (var i = 0; i < DEPARTMENTS.length; i++) {
+        var opt = document.createElement('option');
+        opt.value = DEPARTMENTS[i];
+        opt.textContent = DEPARTMENTS[i];
+        depSelect.appendChild(opt);
+      }
+
+      var tabBtns = document.querySelectorAll('#user-tabs .tab-btn');
+      for (var t = 0; t < tabBtns.length; t++) {
+        tabBtns[t].addEventListener('click', function () {
+          for (var k = 0; k < tabBtns.length; k++) tabBtns[k].classList.remove('active');
+          this.classList.add('active');
+          activeTab = this.getAttribute('data-tab');
+          currentPage = 0;
+          renderUsers();
+        });
+      }
+
+      document.getElementById('prev-page-btn').addEventListener('click', function () {
+        if (currentPage > 0) { currentPage--; renderUsers(); }
+      });
+      document.getElementById('next-page-btn').addEventListener('click', function () {
+        currentPage++;
+        renderUsers();
+      });
+
+      document.getElementById('view-to-edit-btn').addEventListener('click', function () {
+        closeModal('view-user-modal');
+        if (activeViewId) openEditUser(activeViewId);
+      });
+
+      document.getElementById('edit-user-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var data = loadData();
+        var usr = findUser(data, activeEditId);
+        if (!usr) return;
+        var name = document.getElementById('u-name').value.trim();
+        var email = document.getElementById('u-email').value.trim();
+        var sid = document.getElementById('u-sid').value.trim();
+        var dep = usr.role === 'student' ? document.getElementById('u-dep-select').value : document.getElementById('u-dep').value.trim();
+
+        var ok = true;
+        if (name.split(/\s+/).length < 2) {
+          document.getElementById('err-u-name').textContent = 'Please enter the full name.';
+          document.getElementById('err-u-name').classList.remove('hidden');
+          ok = false;
+        } else document.getElementById('err-u-name').classList.add('hidden');
+
+        if (!/^\S+@\S+\.\S+$/.test(email)) {
+          document.getElementById('err-u-email').textContent = 'Please enter a valid email address.';
+          document.getElementById('err-u-email').classList.remove('hidden');
+          ok = false;
+        } else document.getElementById('err-u-email').classList.add('hidden');
+
+        if (usr.role === 'student' && !/^BDU\d{6,8}$/i.test(sid)) {
+          document.getElementById('err-u-sid').textContent = 'Use the format BDU1402317.';
+          document.getElementById('err-u-sid').classList.remove('hidden');
+          ok = false;
+        } else document.getElementById('err-u-sid').classList.add('hidden');
+
+        if (!dep) {
+          document.getElementById('err-u-dep').textContent = 'Please enter the department or office.';
+          document.getElementById('err-u-dep').classList.remove('hidden');
+          ok = false;
+        } else document.getElementById('err-u-dep').classList.add('hidden');
+
+        if (!ok) return;
+
+        for (var j = 0; j < data.users.length; j++) {
+          if (data.users[j].id !== usr.id && data.users[j].email.toLowerCase() === email.toLowerCase()) {
+            document.getElementById('err-u-email').textContent = 'Another account already uses this email address.';
+            document.getElementById('err-u-email').classList.remove('hidden');
+            return;
+          }
+        }
+
+        usr.name = name;
+        usr.email = email;
+        usr.department = dep;
+        if (usr.role === 'student') usr.studentId = sid.toUpperCase();
+        saveData(data);
+        closeModal('edit-user-modal');
+        showToast('success', 'User updated', name + ' has been updated.');
+        renderUsers();
+      });
+
+      document.getElementById('open-add-btn').addEventListener('click', function () {
+        document.getElementById('add-user-form').reset();
+        document.getElementById('err-a-name').classList.add('hidden');
+        document.getElementById('err-a-email').classList.add('hidden');
+        document.getElementById('err-a-dep').classList.add('hidden');
+        document.getElementById('err-a-pass').classList.add('hidden');
+        openModal('add-user-modal');
+      });
+
+      document.getElementById('add-user-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var role = document.getElementById('a-role').value;
+        var name = document.getElementById('a-name').value.trim();
+        var email = document.getElementById('a-email').value.trim();
+        var dep = document.getElementById('a-dep').value.trim();
+        var pass = document.getElementById('a-pass').value;
+
+        var ok = true;
+        if (name.split(/\s+/).length < 2) {
+          document.getElementById('err-a-name').textContent = 'Please enter the full name.';
+          document.getElementById('err-a-name').classList.remove('hidden');
+          ok = false;
+        } else document.getElementById('err-a-name').classList.add('hidden');
+
+        if (!/^\S+@\S+\.\S+$/.test(email)) {
+          document.getElementById('err-a-email').textContent = 'Please enter a valid email address.';
+          document.getElementById('err-a-email').classList.remove('hidden');
+          ok = false;
+        } else document.getElementById('err-a-email').classList.add('hidden');
+
+        if (!dep) {
+          document.getElementById('err-a-dep').textContent = 'Please enter the department or office.';
+          document.getElementById('err-a-dep').classList.remove('hidden');
+          ok = false;
+        } else document.getElementById('err-a-dep').classList.add('hidden');
+
+        if (pass.length < 8) {
+          document.getElementById('err-a-pass').textContent = 'Temporary password must be at least 8 characters.';
+          document.getElementById('err-a-pass').classList.remove('hidden');
+          ok = false;
+        } else document.getElementById('err-a-pass').classList.add('hidden');
+
+        if (!ok) return;
+
+        var data = loadData();
+        for (var j = 0; j < data.users.length; j++) {
+          if (data.users[j].email.toLowerCase() === email.toLowerCase()) {
+            document.getElementById('err-a-email').textContent = 'An account with this email address already exists.';
+            document.getElementById('err-a-email').classList.remove('hidden');
+            return;
+          }
+        }
+        data.users.push({
+          id: 'u-' + Date.now(),
+          name: name,
+          email: email,
+          department: dep,
+          role: role,
+          password: pass,
+          status: 'active',
+          joined: new Date().toISOString()
+        });
+        saveData(data);
+        closeModal('add-user-modal');
+        showToast('success', 'Account created', ROLE_LABELS[role] + ' account for ' + name + ' is active.');
+        renderUsers();
+      });
+
+      document.getElementById('confirm-toggle-btn').addEventListener('click', function () {
+        var data = loadData();
+        var usr = findUser(data, activeToggleId);
+        if (!usr) return;
+        var nextStatus = usr.status === 'active' ? 'inactive' : 'active';
+        usr.status = nextStatus;
+        saveData(data);
+        closeModal('toggle-user-modal');
+        showToast('success', nextStatus === 'active' ? 'Account activated' : 'Account deactivated', usr.name + (nextStatus === 'active' ? ' can now log in.' : ' can no longer log in.'));
+        renderUsers();
+      });
+
+      renderUsers();
+    });
+  </script>
+</body>
+</html>

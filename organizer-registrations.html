@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Registrations | Organizer Portal</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Close menu">&times;</button>
+      <div class="sidebar-brand">
+        <a href="organizer-dashboard.html" class="logo logo-light logo-compact">
+          <img src="img/bdu-seal.png" alt="Bahir Dar University logo">
+          <span class="logo-text">
+            <span class="logo-title">Bahir Dar Institute of Technology</span>
+            <span class="logo-sub">Campus and Event Management System</span>
+          </span>
+        </a>
+        <span class="portal-tag">Organizer Portal</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Organizer Portal">
+        <a href="organizer-dashboard.html" class="sidebar-link"><span class="label">Dashboard</span></a>
+        <a href="organizer-create-event.html" class="sidebar-link"><span class="label">Create Event</span></a>
+        <a href="organizer-manage-events.html" class="sidebar-link"><span class="label">Manage Events</span><span class="nav-badge hidden" id="org-pending-badge">0</span></a>
+        <a href="organizer-registrations.html" class="sidebar-link active"><span class="label">Event Registrations</span></a>
+        <a href="organizer-attendance.html" class="sidebar-link"><span class="label">Attendance Management</span></a>
+        <div class="sidebar-bottom">
+          <a href="index.html" class="sidebar-link"><span class="label">Public website</span></a>
+          <button type="button" class="sidebar-link" data-logout><span class="label">Logout</span></button>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="sidebar-open" aria-label="Open menu">&#9776;</button>
+          <span class="topbar-portal">Organizer Portal</span>
+        </div>
+        <div class="topbar-user">
+          <div class="topbar-user-info">
+            <p class="topbar-user-name" id="topbar-user-name"></p>
+            <p class="topbar-user-role" id="topbar-user-role"></p>
+          </div>
+          <span class="avatar" id="topbar-avatar"></span>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="page-header">
+          <div>
+            <h1>Event Registrations</h1>
+            <p>Students registered for your approved events.</p>
+          </div>
+        </div>
+
+        <div id="org-reg-root"></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var session = requireRole('organizer');
+      if (!session) return;
+      var data = session.data;
+      var user = session.user;
+
+      var approved = data.events
+        .filter(function (e) { return e.organizerId === user.id && e.status === 'approved'; })
+        .sort(function (a, b) { return b.date.localeCompare(a.date); });
+
+      var root = document.getElementById('org-reg-root');
+      if (approved.length === 0) {
+        root.innerHTML =
+          '<div class="card"><div class="empty-state">' +
+            '<h3>No approved events yet</h3>' +
+            '<p>Registrations will appear once one of your events is approved and students register.</p>' +
+            '<a href="organizer-manage-events.html" class="btn btn-primary mt-3">Manage Events</a>' +
+          '</div></div>';
+        return;
+      }
+
+      var requestedId = getQueryParam('id');
+      var selected = null;
+      for (var i = 0; i < approved.length; i++) {
+        if (approved[i].id === requestedId) { selected = approved[i]; break; }
+      }
+      if (!selected) {
+        for (var j = 0; j < approved.length; j++) {
+          if (approved[j].date >= TODAY_ISO) { selected = approved[j]; break; }
+        }
+      }
+      if (!selected) selected = approved[0];
+
+      var options = '';
+      for (var k = 0; k < approved.length; k++) {
+        var optEv = approved[k];
+        options += '<option value="' + esc(optEv.id) + '"' + (optEv.id === selected.id ? ' selected' : '') + '>' + esc(optEv.title) + ' — ' + formatDate(optEv.date, false) + '</option>';
+      }
+
+      var rows = activeRegs(data, selected.id)
+        .map(function (r) { return { reg: r, student: findUser(data, r.studentId) }; })
+        .filter(function (x) { return x.student !== null; })
+        .sort(function (a, b) { return a.reg.registeredAt.localeCompare(b.reg.registeredAt); });
+
+      var tableHtml = '';
+      if (rows.length === 0) {
+        tableHtml = '<div class="empty-state"><h3>No students registered yet</h3><p>Registered students will appear here as soon as they sign up.</p></div>';
+      } else {
+        tableHtml =
+          '<div class="table-wrap"><table class="data-table"><thead><tr>' +
+          '<th>Student Name</th><th>Student ID</th><th>Email</th><th>Registration Date</th><th>Attendance</th>' +
+          '</tr></thead><tbody>';
+        for (var m = 0; m < rows.length; m++) {
+          var r = rows[m].reg;
+          var st = rows[m].student;
+          var attBadge = r.attendance === 'present'
+            ? '<span class="badge badge-green"><span class="badge-dot"></span>Present</span>'
+            : r.attendance === 'absent'
+              ? '<span class="badge badge-red"><span class="badge-dot"></span>Absent</span>'
+              : '<span class="badge badge-slate"><span class="badge-dot"></span>' + (selected.date > TODAY_ISO ? 'Not started' : 'Not recorded') + '</span>';
+          tableHtml +=
+            '<tr>' +
+              '<td style="font-weight: 600; color: #062a61;">' + esc(st.name) + '</td>' +
+              '<td class="mono">' + esc(st.studentId || '-') + '</td>' +
+              '<td>' + esc(st.email) + '</td>' +
+              '<td class="nowrap">' + formatDate(r.registeredAt.slice(0, 10), false) + '</td>' +
+              '<td>' + attBadge + '</td>' +
+            '</tr>';
+        }
+        tableHtml += '</tbody></table></div>';
+      }
+
+      var leftText = selected.capacity ? Math.max(0, selected.capacity - rows.length) : '-';
+      var attButton = selected.date <= TODAY_ISO
+        ? '<div class="text-right mt-3"><a href="organizer-attendance.html?id=' + esc(selected.id) + '" class="btn btn-primary">Record Attendance</a></div>'
+        : '';
+
+      root.innerHTML =
+        '<div class="form-group" style="max-width: 460px;">' +
+          '<label for="ev-picker">Select event<span class="required">*</span></label>' +
+          '<select id="ev-picker" class="form-control">' + options + '</select>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="event-strip">' +
+            '<img src="' + esc(selected.image) + '" alt="">' +
+            '<div class="event-strip-body">' +
+              '<div class="inline-flex-gap">' + statusBadgeHtml(lifecycleStatus(selected)) + (selected.date === TODAY_ISO ? '<span class="badge badge-amber"><span class="badge-dot"></span>Today</span>' : '') + '</div>' +
+              '<p class="event-strip-title">' + esc(selected.title) + '</p>' +
+              '<p class="text-small" style="color: #475569;">' + formatDate(selected.date) + ' &middot; ' + formatTime(selected.start) + ' - ' + formatTime(selected.end) + ' &middot; ' + esc(selected.venue) + '</p>' +
+            '</div>' +
+            '<div class="event-strip-stats">' +
+              '<div><p class="serif" style="font-size: 26px; font-weight: 600; color: #062a61;">' + rows.length + '</p><p class="text-xs text-muted">Registered</p></div>' +
+              '<div><p class="serif" style="font-size: 26px; font-weight: 600; color: #062a61;">' + leftText + '</p><p class="text-xs text-muted">Places left</p></div>' +
+            '</div>' +
+          '</div>' +
+          tableHtml +
+        '</div>' +
+        attButton;
+
+      document.getElementById('ev-picker').addEventListener('change', function () {
+        window.location.href = 'organizer-registrations.html?id=' + encodeURIComponent(this.value);
+      });
+    });
+  </script>
+</body>
+</html>
